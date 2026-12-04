@@ -1,0 +1,60 @@
+name: Gerar programa Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar componentes
+        run: npm install
+
+      - name: Testar a janela
+        run: npx electron .
+        timeout-minutes: 3
+        env:
+          PIXEL_SMOKE: "1"
+
+      - name: Gerar o programa
+        run: npm run exe
+
+      - name: Testar o exe gerado
+        shell: pwsh
+        timeout-minutes: 3
+        env:
+          PIXEL_SMOKE: "1"
+        run: |
+          $p = Start-Process -FilePath "dist/Pixel Line Tape-win32-x64/Pixel Line Tape.exe" -PassThru -Wait
+          Write-Host "Codigo de saida: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Compactar
+        shell: pwsh
+        run: Compress-Archive -Path "dist/Pixel Line Tape-win32-x64" -DestinationPath Pixel-Line-Tape-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pixel-Line-Tape-Windows
+          path: Pixel-Line-Tape-Windows.zip
+
+      - name: Publicar para download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Pixel Line Tape $TAG" --notes "Programa para Windows. Baixe Pixel-Line-Tape-Windows.zip, descompacte e abra Pixel Line Tape.exe."
+          gh release upload "$TAG" Pixel-Line-Tape-Windows.zip --clobber
