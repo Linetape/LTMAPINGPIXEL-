@@ -1,4 +1,4 @@
-/* PIXEL LINE TAPE - atualização automática.
+/* LTPIXEL - atualização automática.
    Consulta a última versão publicada no GitHub, baixa o pacote atualizacao.json e o instala na pasta de dados.
    O programa passa a usar a versão nova na próxima abertura; nada é reiniciado sozinho. */
 'use strict';

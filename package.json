@@ -1,13 +1,13 @@
 {
-  "name": "pixel-line-tape",
-  "productName": "Pixel Line Tape",
-  "version": "1.2.0",
+  "name": "ltpixel",
+  "productName": "LTPIXEL",
+  "version": "1.3.0",
   "description": "Controle pixel a pixel de fita LED por Art-Net",
   "author": "Line Tape",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "exe": "electron-packager . \"Pixel Line Tape\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --ignore=\"^/dist\" --ignore=\"^/tools\" --ignore=\"^/\\.github\" --ignore=\"\\.bat$\" --ignore=\"projeto\\.json$\""
+    "exe": "electron-packager . \"LTPIXEL\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=build/icone.ico --ignore=\"^/dist\" --ignore=\"^/tools\" --ignore=\"^/\\.github\" --ignore=\"^/build\" --ignore=\"\\.bat$\" --ignore=\"projeto\\.json$\""
   },
   "devDependencies": {
     "electron": "^33.0.0",

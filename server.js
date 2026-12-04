@@ -1,4 +1,4 @@
-/* PIXEL LINE TAPE - servidor Art-Net + interface web. Sem dependências: basta ter o Node.js instalado.
+/* LTPIXEL - servidor Art-Net + interface web. Sem dependências: basta ter o Node.js instalado.
    Uso:  node server.js          (interface só neste computador)
          node server.js --lan    (interface também acessível por celular/tablet na mesma rede) */
 'use strict';
@@ -292,7 +292,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.on('error', e => { console.error('Não foi possível abrir a interface na porta ' + HTTP_PORT + ': ' + e.message); process.exit(1); });
 server.listen(HTTP_PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
-  console.log('\n  PIXEL LINE TAPE\n  Abra no navegador:  http://localhost:' + server.address().port);
+  console.log('\n  LTPIXEL\n  Abra no navegador:  http://localhost:' + server.address().port);
   if (LAN) for (const i of interfaces()) console.log('  No celular/tablet:  http://' + i.ip + ':' + HTTP_PORT);
   console.log('  Para encerrar: Ctrl+C\n');
 });

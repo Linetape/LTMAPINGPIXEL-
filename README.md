@@ -1,4 +1,6 @@
-# Pixel Line Tape
+<p align="center"><img src="build/logo.png" alt="LTPIXEL" width="420"></p>
+
+# LTPIXEL
 
 Sistema de controle pixel a pixel de fita LED por Art-Net.
 

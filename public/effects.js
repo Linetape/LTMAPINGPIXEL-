@@ -1,4 +1,4 @@
-/* PIXEL LINE TAPE - motor de efeitos e patch (usado pelo servidor e pela interface) */
+/* LTPIXEL - motor de efeitos e patch (usado pelo servidor e pela interface) */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PixelFX = factory();

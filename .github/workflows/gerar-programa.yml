@@ -37,25 +37,25 @@ jobs:
         env:
           PIXEL_SMOKE: "1"
         run: |
-          $p = Start-Process -FilePath "dist/Pixel Line Tape-win32-x64/Pixel Line Tape.exe" -PassThru -Wait
+          $p = Start-Process -FilePath "dist/LTPIXEL-win32-x64/LTPIXEL.exe" -PassThru -Wait
           Write-Host "Codigo de saida: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { exit 1 }
 
       - name: Testar a atualizacao automatica
         timeout-minutes: 5
-        run: node tools/teste-atualizacao.js "dist/Pixel Line Tape-win32-x64/Pixel Line Tape.exe"
+        run: node tools/teste-atualizacao.js "dist/LTPIXEL-win32-x64/LTPIXEL.exe"
 
       - name: Gerar pacote de atualizacao
         run: node tools/gerar-atualizacao.js atualizacao.json
 
       - name: Compactar
         shell: pwsh
-        run: Compress-Archive -Path "dist/Pixel Line Tape-win32-x64" -DestinationPath Pixel-Line-Tape-Windows.zip
+        run: Compress-Archive -Path "dist/LTPIXEL-win32-x64" -DestinationPath LTPIXEL-Windows.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Pixel-Line-Tape-Windows
-          path: Pixel-Line-Tape-Windows.zip
+          name: LTPIXEL-Windows
+          path: LTPIXEL-Windows.zip
 
       - name: Publicar para download
         shell: bash
@@ -63,5 +63,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$(node -p "require('./package.json').version")"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Pixel Line Tape $TAG" --notes "Programa para Windows. Baixe Pixel-Line-Tape-Windows.zip, descompacte e abra Pixel Line Tape.exe."
-          gh release upload "$TAG" Pixel-Line-Tape-Windows.zip atualizacao.json --clobber
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "LTPIXEL $TAG" --notes "Programa para Windows. Baixe LTPIXEL-Windows.zip, descompacte e abra LTPIXEL.exe."
+          gh release upload "$TAG" LTPIXEL-Windows.zip atualizacao.json --clobber

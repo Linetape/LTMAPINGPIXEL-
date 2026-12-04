@@ -1,4 +1,4 @@
-/* PIXEL LINE TAPE - janela do programa (Electron). O motor Art-Net roda dentro do programa. */
+/* LTPIXEL - janela do programa (Electron). O motor Art-Net roda dentro do programa. */
 'use strict';
 const fs = require('fs');
 
@@ -20,7 +20,7 @@ exports.start = function (ctx) {
 
     const open = () => {
       Menu.setApplicationMenu(null);
-      win = new BrowserWindow({ width: 1280, height: 840, minWidth: 380, minHeight: 500, backgroundColor: '#0d0f14', title: 'Pixel Line Tape',
+      win = new BrowserWindow({ width: 1280, height: 840, minWidth: 380, minHeight: 500, backgroundColor: '#0d0f14', title: 'LTPIXEL',
         webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
       win.loadURL('http://127.0.0.1:' + engine.server.address().port + '/');
       win.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F11') win.setFullScreen(!win.isFullScreen()); });

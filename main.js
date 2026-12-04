@@ -1,10 +1,16 @@
-/* PIXEL LINE TAPE - inicializador. Escolhe entre o código que veio no programa e uma atualização já baixada.
+/* LTPIXEL - inicializador. Escolhe entre o código que veio no programa e uma atualização já baixada.
    Este arquivo é fixo; todo o resto (janela.js, server.js, public/) pode ser atualizado sem reinstalar. */
 'use strict';
 const { app } = require('electron');
 const path = require('path'), fs = require('fs');
 
 if (process.env.PIXEL_DATA_DIR) app.setPath('userData', process.env.PIXEL_DATA_DIR);
+else { // o programa se chamava "Pixel Line Tape": traz o projeto salvo da pasta antiga na primeira abertura
+  try {
+    const novo = path.join(app.getPath('userData'), 'projeto.json'), antigo = path.join(app.getPath('appData'), 'Pixel Line Tape', 'projeto.json');
+    if (!fs.existsSync(novo) && fs.existsSync(antigo)) { fs.mkdirSync(path.dirname(novo), { recursive: true }); fs.copyFileSync(antigo, novo); }
+  } catch (e) {}
+}
 const root = path.join(app.getPath('userData'), 'atualizacoes'), flag = path.join(root, 'iniciando');
 const num = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const cmp = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1; return 0; };

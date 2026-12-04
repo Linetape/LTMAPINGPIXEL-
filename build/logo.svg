@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#00c2ff"/><stop offset="1" stop-color="#ff2e93"/></linearGradient></defs>
+  <rect width="640" height="200" rx="28" fill="#0d0f14"/>
+  <circle cx="40.0" cy="40.0" r="17.5" fill="#00c2ff" opacity="0.22"/>
+  <circle cx="40.0" cy="40.0" r="10.0" fill="#00c2ff"/>
+  <circle cx="70.0" cy="40.0" r="8.0" fill="#232a36"/>
+  <circle cx="100.0" cy="40.0" r="8.0" fill="#232a36"/>
+  <circle cx="130.0" cy="40.0" r="8.0" fill="#232a36"/>
+  <circle cx="160.0" cy="40.0" r="17.5" fill="#aa5fb7" opacity="0.22"/>
+  <circle cx="160.0" cy="40.0" r="10.0" fill="#aa5fb7"/>
+  <circle cx="190.0" cy="40.0" r="17.5" fill="#d447a5" opacity="0.22"/>
+  <circle cx="190.0" cy="40.0" r="10.0" fill="#d447a5"/>
+  <circle cx="220.0" cy="40.0" r="17.5" fill="#ff2e93" opacity="0.22"/>
+  <circle cx="220.0" cy="40.0" r="10.0" fill="#ff2e93"/>
+  <circle cx="40.0" cy="70.0" r="17.5" fill="#00c2ff" opacity="0.22"/>
+  <circle cx="40.0" cy="70.0" r="10.0" fill="#00c2ff"/>
+  <circle cx="70.0" cy="70.0" r="8.0" fill="#232a36"/>
+  <circle cx="100.0" cy="70.0" r="8.0" fill="#232a36"/>
+  <circle cx="130.0" cy="70.0" r="8.0" fill="#232a36"/>
+  <circle cx="160.0" cy="70.0" r="8.0" fill="#232a36"/>
+  <circle cx="190.0" cy="70.0" r="17.5" fill="#d447a5" opacity="0.22"/>
+  <circle cx="190.0" cy="70.0" r="10.0" fill="#d447a5"/>
+  <circle cx="220.0" cy="70.0" r="8.0" fill="#232a36"/>
+  <circle cx="40.0" cy="100.0" r="17.5" fill="#00c2ff" opacity="0.22"/>
+  <circle cx="40.0" cy="100.0" r="10.0" fill="#00c2ff"/>
+  <circle cx="70.0" cy="100.0" r="8.0" fill="#232a36"/>
+  <circle cx="100.0" cy="100.0" r="8.0" fill="#232a36"/>
+  <circle cx="130.0" cy="100.0" r="8.0" fill="#232a36"/>
+  <circle cx="160.0" cy="100.0" r="8.0" fill="#232a36"/>
+  <circle cx="190.0" cy="100.0" r="17.5" fill="#d447a5" opacity="0.22"/>
+  <circle cx="190.0" cy="100.0" r="10.0" fill="#d447a5"/>
+  <circle cx="220.0" cy="100.0" r="8.0" fill="#232a36"/>
+  <circle cx="40.0" cy="130.0" r="17.5" fill="#00c2ff" opacity="0.22"/>
+  <circle cx="40.0" cy="130.0" r="10.0" fill="#00c2ff"/>
+  <circle cx="70.0" cy="130.0" r="8.0" fill="#232a36"/>
+  <circle cx="100.0" cy="130.0" r="8.0" fill="#232a36"/>
+  <circle cx="130.0" cy="130.0" r="8.0" fill="#232a36"/>
+  <circle cx="160.0" cy="130.0" r="8.0" fill="#232a36"/>
+  <circle cx="190.0" cy="130.0" r="17.5" fill="#d447a5" opacity="0.22"/>
+  <circle cx="190.0" cy="130.0" r="10.0" fill="#d447a5"/>
+  <circle cx="220.0" cy="130.0" r="8.0" fill="#232a36"/>
+  <circle cx="40.0" cy="160.0" r="17.5" fill="#00c2ff" opacity="0.22"/>
+  <circle cx="40.0" cy="160.0" r="10.0" fill="#00c2ff"/>
+  <circle cx="70.0" cy="160.0" r="17.5" fill="#2aa9ed" opacity="0.22"/>
+  <circle cx="70.0" cy="160.0" r="10.0" fill="#2aa9ed"/>
+  <circle cx="100.0" cy="160.0" r="17.5" fill="#5591db" opacity="0.22"/>
+  <circle cx="100.0" cy="160.0" r="10.0" fill="#5591db"/>
+  <circle cx="130.0" cy="160.0" r="8.0" fill="#232a36"/>
+  <circle cx="160.0" cy="160.0" r="8.0" fill="#232a36"/>
+  <circle cx="190.0" cy="160.0" r="17.5" fill="#d447a5" opacity="0.22"/>
+  <circle cx="190.0" cy="160.0" r="10.0" fill="#d447a5"/>
+  <circle cx="220.0" cy="160.0" r="8.0" fill="#232a36"/>
+  <text x="262" y="126" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="800" font-size="76" letter-spacing="4"><tspan fill="#e8ecf3">LT</tspan><tspan fill="url(#g)">PIXEL</tspan></text>
+</svg>

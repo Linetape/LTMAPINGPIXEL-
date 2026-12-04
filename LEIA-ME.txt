@@ -1,4 +1,4 @@
-PIXEL LINE TAPE - controle pixel a pixel por Art-Net
+LTPIXEL - controle pixel a pixel por Art-Net
 ====================================================
 
 PROGRAMA DE JANELA PROPRIA (sem navegador)
@@ -9,8 +9,8 @@ PROGRAMA DE JANELA PROPRIA (sem navegador)
 
 GERAR O .EXE (para levar a outros computadores, sem instalar nada neles)
 1. De dois cliques em "Gerar-exe.bat" (precisa de internet).
-2. Ao terminar, abre a pasta "dist". Dentro dela fica a pasta "Pixel Line Tape-win32-x64"
-   com o arquivo "Pixel Line Tape.exe". Copie a pasta inteira para o computador do evento
+2. Ao terminar, abre a pasta "dist". Dentro dela fica a pasta "LTPIXEL-win32-x64"
+   com o arquivo "LTPIXEL.exe". Copie a pasta inteira para o computador do evento
    e crie um atalho para o .exe. Nesse computador nao precisa de Node.js nem de internet.
 
 OUTRAS FORMAS DE ABRIR
