@@ -22,10 +22,11 @@ function normalize(p) {
   for (const k of ['fixtures', 'manualNodes', 'customEffects']) if (!Array.isArray(p[k])) p[k] = [];
   p.fx = Object.assign(b.fx, p.fx); p.fxParams = p.fxParams || {};
   p.master = Object.assign(b.master, p.master); p.canvas = Object.assign(b.canvas, p.canvas);
+  FX.ensureLive(p);
   if (p.highlight === undefined) p.highlight = null;
   return p;
 }
-let project = blankProject();
+let project = normalize(blankProject());
 try { project = normalize(JSON.parse(fs.readFileSync(PROJECT_FILE, 'utf8'))); } catch (e) { /* primeiro uso */ }
 let saveTimer = null;
 function saveProject() {
@@ -142,23 +143,27 @@ function planUniverses(keys, start) {
 const sandbox = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(PUBLIC, 'effects.js'), 'utf8'), sandbox);
 vm.runInContext(`
-  var __s = { scene: PixelFX.buildScene([]), fn: null, prm: PixelFX.prep({}), out: new Uint8ClampedArray(0) };
-  function __setScene(json) { __s.scene = PixelFX.buildScene(JSON.parse(json)); __s.out = new Uint8ClampedArray(__s.scene.n * 3); return __s.scene.n; }
-  function __setFx(code, prm) { __s.prm = PixelFX.prep(JSON.parse(prm)); try { __s.fn = PixelFX.compile(code); return ''; } catch (e) { __s.fn = null; return String(e.message); } }
-  function __render(phase) { if (!__s.fn) { __s.out.fill(0); return __s.out; } return PixelFX.render(__s.scene, __s.fn, __s.prm, phase, __s.out); }
+  var __m = new PixelFX.Mixer();
+  function __load(json) { var o = JSON.parse(json); __m.setScene(PixelFX.buildScene(o.pixels)); __m.fadeType = o.fadeType; __m.setDeck('A', o.A, o.fade); __m.setDeck('B', o.B, o.fade); return __m.scene.n; }
+  function __xf(x, to, time) { __m.setX(x, to, time); }
+  function __frame(dt) { return __m.frame(dt, false); }
+  function __info() { return JSON.stringify({ err: __m.errors(), x: __m.x }); }
 `, sandbox);
-const renderScript = new vm.Script('__render(__phase)');
+const frameScript = new vm.Script('__frame(__dt)'), infoScript = new vm.Script('__info()');
 
-let pixelMap = [], packets = [], sceneN = 0, speed = 1, fxError = '', gammaLut = null, phase = 0, lastTick = Date.now();
+let pixelMap = [], packets = [], sceneN = 0, fxError = '', liveX = 0, gammaLut = null, lastTick = Date.now(), xInit = false;
 let highlightRange = null;
+function loadMixer(empty) {
+  const lv = project.live;
+  sandbox.__json = JSON.stringify({ pixels: project.fixtures.map(f => ({ pixels: f.pixels || [] })), fadeType: lv.fadeType, fade: lv.auto ? +lv.fadeTime || 0 : 0,
+    A: empty ? null : FX.deckSpec(project, 'A'), B: empty ? null : FX.deckSpec(project, 'B') });
+  sceneN = vm.runInContext('__load(__json)', sandbox, { timeout: 3000 });
+}
+function setX(x, to, time) { sandbox.__x = +x || 0; sandbox.__to = to == null ? null : +to; sandbox.__time = +time || 0; vm.runInContext('__xf(__x, __to, __time)', sandbox, { timeout: 1000 }); }
 function rebuild() {
   const fixtures = project.fixtures;
-  sandbox.__json = JSON.stringify(fixtures.map(f => ({ pixels: f.pixels || [] })));
-  sceneN = vm.runInContext('__setScene(__json)', sandbox, { timeout: 2000 });
-  const fx = FX.findEffect(project, project.fx.id), prm = FX.paramsFor(project, fx.id);
-  speed = +prm.speed || 0;
-  sandbox.__code = String(fx.code || ''); sandbox.__prm = JSON.stringify(prm);
-  try { fxError = vm.runInContext('__setFx(__code, __prm)', sandbox, { timeout: 2000 }); } catch (e) { fxError = e.message; }
+  try { loadMixer(false); fxError = ''; } catch (e) { fxError = e.message; }
+  if (!xInit) { xInit = true; setX(project.live.x); }
 
   const byKey = new Map(); pixelMap = []; highlightRange = null;
   fixtures.forEach(f => {
@@ -183,18 +188,23 @@ function rebuild() {
 }
 
 const stats = { fps: 0, pps: 0, frames: 0, sent: 0 };
-setInterval(() => { stats.fps = stats.frames; stats.pps = stats.sent; stats.frames = 0; stats.sent = 0; }, 1000);
+setInterval(() => {
+  stats.fps = stats.frames; stats.pps = stats.sent; stats.frames = 0; stats.sent = 0;
+  try { const i = JSON.parse(infoScript.runInContext(sandbox, { timeout: 500 })); liveX = i.x; if (i.err || !/^Efeito parado/.test(fxError)) fxError = i.err; } catch (e) {}
+}, 1000);
 const syncPacket = header(14, 0x5200);
 
 function frame(forceBlack) {
-  const now = Date.now(); phase += (now - lastTick) / 1000 * speed; lastTick = now;
+  const now = Date.now(), dt = Math.min(0.5, (now - lastTick) / 1000); lastTick = now;
   const m = project.master;
   if (!m.output && !forceBlack) return;
   for (const p of packets) p.buf.fill(0, 18);
+  let colors = null; // o mixer roda sempre, para os fades continuarem mesmo em blackout
+  if (!forceBlack) {
+    try { sandbox.__dt = dt; colors = frameScript.runInContext(sandbox, { timeout: 300 }); }
+    catch (e) { fxError = 'Efeito parado: ' + e.message; try { loadMixer(true); } catch (e2) {} log(fxError); colors = null; }
+  }
   if (!m.blackout && !forceBlack && sceneN > 0 && sceneN === pixelMap.length) {
-    let colors = null;
-    try { sandbox.__phase = phase; colors = renderScript.runInContext(sandbox, { timeout: 300 }); }
-    catch (e) { fxError = 'Efeito parado: ' + e.message; sandbox.__code = 'return [0,0,0];'; try { vm.runInContext('__setFx(__code, __prm)', sandbox); } catch (e2) {} log(fxError); }
     if (colors) {
       const bri = Math.max(0, Math.min(1, +m.brightness)), hl = highlightRange;
       for (let k = 0; k < sceneN; k++) {
@@ -244,9 +254,14 @@ const api = {
   'POST /api/update/restart': () => { if (updater && updater.status().state === 'ready') setTimeout(() => updater.restart(), 200); return { ok: true }; },
   'POST /api/update/page': () => { if (updater) updater.openPage(); return { ok: true }; },
   'GET /api/state': () => ({ nodes: [...nodes.values()].map(n => Object.assign({ online: Date.now() - n.lastSeen < 10000 }, n)), interfaces: interfaces(), bound, lan: LAN,
-    stats: { fps: stats.fps, pps: stats.pps, universes: packets.length, pixels: sceneN, fxError }, log: logs.slice(-30) }),
+    stats: { fps: stats.fps, pps: stats.pps, universes: packets.length, pixels: sceneN, fxError, x: liveX }, log: logs.slice(-30) }),
   'GET /api/project': () => project,
-  'POST /api/project': b => { project = normalize(b); rebuild(); saveProject(); return { ok: true, fxError }; },
+  'POST /api/project': b => { const x = project.live.x; project = normalize(b); project.live.x = x; rebuild(); saveProject(); return { ok: true, fxError }; },
+  'POST /api/live': b => { // crossfader: posição direta {x} ou fade automático {to, time}
+    if (b.to != null) { setX(0, b.to, b.time); project.live.x = Math.max(0, Math.min(1, +b.to)); }
+    else { setX(b.x); project.live.x = Math.max(0, Math.min(1, +b.x || 0)); }
+    saveProject(); return { ok: true };
+  },
   'POST /api/scan': b => { poll(b.ip); return { ok: true }; },
   'POST /api/nodes/clear': () => { nodes.clear(); poll(); return { ok: true }; },
   'POST /api/node/address': b => {

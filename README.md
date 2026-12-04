@@ -6,7 +6,7 @@ Sistema de controle pixel a pixel de fita LED por Art-Net.
 
 - **Rede** — encontra os controladores Art-Net (ArtPoll), configura nome, universos (ArtAddress) e IP (ArtIpProg), e sequencia universos e IPs de vários dispositivos de uma vez.
 - **Patch** — matriz, linha, retângulo, círculo e desenho livre, com quantidade de pixels, destino, universo, canal e ordem de cor por elemento.
-- **Efeitos** — 27 efeitos prontos com ajustes, e editor para criar novos.
+- **Ao vivo** — dois decks (A/B) com bancos de cenas, camadas de efeito com mistura e opacidade, crossfader com tempo e tipo de fade, três prévias (A, B e saída), 27 efeitos prontos e editor para criar novos.
 
 ## Como abrir (Windows)
 

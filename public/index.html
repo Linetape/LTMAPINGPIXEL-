@@ -63,6 +63,22 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .two{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:900px){.two{grid-template-columns:1.6fr 1fr}}
 code{background:#0b0d12;border-radius:4px;padding:1px 5px;font-size:12px}
+.live{display:grid;gap:12px;grid-template-columns:1fr}
+.live .card{margin-bottom:0}.live>*,.mid>*{min-width:0}.sts button{min-width:0}.mid{display:flex;flex-direction:column;gap:12px;order:-1}
+@media(min-width:1100px){.live{grid-template-columns:1fr 1.15fr 1fr;align-items:start}.mid{order:0}main{max-width:1700px}}
+.deck.da{border-top:3px solid var(--acc)}.deck.db{border-top:3px solid var(--acc2)}
+.dk{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:5px;color:#001019;font-weight:800;margin-right:4px}
+.da .dk,button.da{background:var(--acc);border-color:var(--acc);color:#001019;font-weight:800}.db .dk,button.db{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:800}
+.now{float:right;text-transform:none;letter-spacing:0;color:var(--txt)}
+.sts{display:flex;gap:4px;margin:10px 0 6px}.sts button{flex:1;padding:5px 0;font-size:12px}.sts button.has{color:var(--txt);border-color:#3b4658}.sts button.on{background:var(--panel);border-color:var(--txt);font-weight:700}
+.places{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.places button{height:50px;padding:3px 5px;font-size:11px;line-height:1.15;text-align:left;overflow:hidden;position:relative;color:#fff;border-color:var(--line);background:#0b0d12}
+.places button i{font-style:normal;opacity:.7;font-size:10px;display:block}.places button.empty{color:var(--mut);border-style:dashed}
+.places button.cur{outline:2px solid #fff;outline-offset:1px}.places button span{display:block;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck h4{margin:14px 0 6px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.lay{display:grid;grid-template-columns:auto 1fr 92px 70px;gap:6px;align-items:center;padding:5px 6px;border:1px solid var(--line);border-radius:8px;margin-bottom:4px;background:var(--panel2);cursor:pointer}
+.lay.on{border-color:var(--txt)}.lay b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lay select{padding:4px;font-size:12px}
+.xf{display:flex;gap:10px;align-items:center;margin-top:6px}.xf input{flex:1;height:34px}.xf button{min-width:64px;padding:10px 8px}
 </style>
 </head>
 <body>
@@ -78,7 +94,7 @@ code{background:#0b0d12;border-radius:4px;padding:1px 5px;font-size:12px}
 <nav>
   <button data-tab="rede" class="on">Rede</button>
   <button data-tab="patch">Patch</button>
-  <button data-tab="fx">Efeitos</button>
+  <button data-tab="fx">Ao vivo</button>
 </nav>
 <main>
 
@@ -162,38 +178,28 @@ code{background:#0b0d12;border-radius:4px;padding:1px 5px;font-size:12px}
   </div>
 </section>
 
-<!-- ============ EFEITOS ============ -->
+<!-- ============ AO VIVO: dois decks, camadas e crossfader ============ -->
 <section id="tab-fx">
-  <div class="two">
-    <div>
+  <div class="live">
+    <div class="card deck da">
+      <h3><span class="dk">A</span> Deck A <span class="now" id="nowA"></span></h3>
+      <div class="cvwrap"><canvas id="cvA"></canvas></div>
+      <div id="deckA"></div>
+    </div>
+    <div class="mid">
       <div class="card">
+        <h3>Saída</h3>
         <div class="cvwrap"><canvas id="fc"></canvas></div>
         <div class="err" id="fxErr"></div>
-      </div>
-      <div class="card">
-        <h3>Efeitos</h3>
-        <div class="fxg" id="fxg"></div>
-        <div class="row" style="margin-top:10px">
-          <button class="pri" id="bNewFx">+ Novo efeito</button>
-          <button id="bEditFx">Editar / duplicar</button>
-          <button class="dan" id="bDelFx">Excluir</button>
-        </div>
-      </div>
-    </div>
-    <div>
-      <div class="card">
-        <h3>Ajustes</h3>
-        <div class="grid">
-          <label><span>Velocidade</span><input type="range" id="pSpeed" min="0" max="5" step="0.05"></label>
-          <label><span>Tamanho</span><input type="range" id="pSize" min="0" max="1" step="0.01"></label>
-          <label><span>Cor 1</span><input type="color" id="pC1"></label>
-          <label><span>Cor 2</span><input type="color" id="pC2"></label>
-          <label><span>Direção</span><select id="pRot"><option value="0">→ Direita</option><option value="180">← Esquerda</option><option value="270">↓ Baixo</option><option value="90">↑ Cima</option></select></label>
-          <label><span>Mapeamento</span><select id="pMap"><option value="xy">Posição no desenho</option><option value="linear">Ao longo de cada elemento</option><option value="global">Sequência de todos os pixels</option></select></label>
+        <div class="xf"><button id="toA" class="da">◀ A</button><input type="range" id="xf" min="0" max="1" step="0.005" aria-label="Crossfader"><button id="toB" class="db">B ▶</button></div>
+        <div class="grid" style="margin-top:10px">
+          <label><span>Tempo do fade (s)</span><input type="number" id="fTime" min="0" max="60" step="0.1"></label>
+          <label><span>Tipo de fade</span><select id="fType"><option value="cross">Cruzado</option><option value="white">Pelo branco</option><option value="black">Pelo preto</option><option value="wipe">Cortina</option></select></label>
+          <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="fAuto"> Fade ao trocar de cena</label>
         </div>
       </div>
       <div class="card" id="editor" style="display:none">
-        <h3>Editor de efeito</h3>
+        <h3>Editor de efeito <span id="eWhere" style="text-transform:none;letter-spacing:0"></span></h3>
         <label><span>Nome</span><input type="text" id="eName"></label>
         <label style="margin-top:8px"><span>Código (roda para cada pixel e devolve a cor)</span><textarea id="eCode" spellcheck="false"></textarea></label>
         <div class="err" id="eErr"></div>
@@ -206,6 +212,11 @@ code{background:#0b0d12;border-radius:4px;padding:1px 5px;font-size:12px}
           Termine com <code>return [r, g, b];</code> (0 a 255).
         </p>
       </div>
+    </div>
+    <div class="card deck db">
+      <h3><span class="dk">B</span> Deck B <span class="now" id="nowB"></span></h3>
+      <div class="cvwrap"><canvas id="cvB"></canvas></div>
+      <div id="deckB"></div>
     </div>
   </div>
 </section>
@@ -228,7 +239,7 @@ async function api(p, body) {
 }
 let saveT = null;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => api('/api/project', P).catch(() => {}), 200); }
-function changed() { scene = FX.buildScene(P.fixtures); colors = new Uint8ClampedArray(scene.n * 3); save(); }
+function changed() { scene = FX.buildScene(P.fixtures); mixer.setScene(scene); save(); }
 const uniTxt = u => u + ' (' + (u >> 8) + '.' + ((u >> 4) & 15) + '.' + (u & 15) + ')';
 
 // ---------- diálogo ----------
@@ -418,12 +429,12 @@ function setTool(t) {
   $('#toolHint').textContent = HINTS[t];
 }
 $('#tools').onclick = e => { if (e.target.dataset.tool) setTool(e.target.dataset.tool); };
-function fit(c) {
+function fit(c, hf) {
   const W = P.canvas.w, H = P.canvas.h, w = c.parentElement.clientWidth; if (!w) return;
-  const s = Math.min(w / W, window.innerHeight * 0.58 / H), d = window.devicePixelRatio || 1;
+  const s = Math.min(w / W, window.innerHeight * (hf || 0.58) / H), d = window.devicePixelRatio || 1;
   c.style.width = W * s + 'px'; c.style.height = H * s + 'px'; c.width = Math.round(W * s * d); c.height = Math.round(H * s * d); c._s = s * d;
 }
-function fitAll() { if (!P) return; fit(pc); fit(fc); }
+function fitAll() { if (!P) return; fit(pc); fit(fc, 0.42); fit(cvs.A, 0.26); fit(cvs.B, 0.26); }
 window.addEventListener('resize', fitAll);
 const world = e => { const r = pc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * P.canvas.w, (e.clientY - r.top) / r.height * P.canvas.h]; };
 const snapOn = () => $('#snap').checked;
@@ -572,56 +583,169 @@ function drawPatch() {
 }
 
 // =====================================================================
-// EFEITOS
+// AO VIVO: dois decks (A/B) com storages, cenas, camadas e crossfader
 // =====================================================================
-let colors = new Uint8ClampedArray(0), fxFn = null, fxId = null, fxCode = null, editing = null, phase = 0, lastT = performance.now();
-function curPrm() { return FX.paramsFor(P, P.fx.id); }
-function renderFx() {
-  $('#fxg').innerHTML = FX.allEffects(P).map(e => `<button data-fx="${esc(e.id)}" class="${e.id === P.fx.id ? 'on' : ''} ${e.custom ? 'cus' : ''}">${esc(e.name)}</button>`).join('');
-  const p = curPrm(), e = FX.findEffect(P, P.fx.id);
-  $('#pSpeed').value = p.speed; $('#pSize').value = p.size; $('#pC1').value = p.c1; $('#pC2').value = p.c2; $('#pRot').value = String(p.rot); $('#pMap').value = p.map;
-  $('#bDelFx').style.display = e.custom ? '' : 'none';
-}
-$('#fxg').onclick = e => { if (!e.target.dataset.fx) return; P.fx.id = e.target.dataset.fx; closeEditor(); renderFx(); save(); };
-function setPrm(k, v) { const id = FX.findEffect(P, P.fx.id).id; P.fxParams[id] = Object.assign(curPrm(), { [k]: v }); save(); }
-$('#pSpeed').oninput = e => setPrm('speed', +e.target.value); $('#pSize').oninput = e => setPrm('size', +e.target.value);
-$('#pC1').oninput = e => setPrm('c1', e.target.value); $('#pC2').oninput = e => setPrm('c2', e.target.value);
-$('#pRot').onchange = e => setPrm('rot', +e.target.value); $('#pMap').onchange = e => setPrm('map', e.target.value);
-function openEditor(ed) { editing = ed; $('#editor').style.display = ''; $('#eName').value = ed.name; $('#eCode').value = ed.code; $('#eErr').textContent = ''; $('#editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-function closeEditor() { editing = null; $('#editor').style.display = 'none'; }
-$('#bNewFx').onclick = () => openEditor({ id: null, name: 'Meu efeito', code: '// onda colorida: troque os números e veja o resultado ao vivo\nvar k = 0.5 + 0.5*sin((x*4 - t)*PI);\nreturn h.mix(c2, c1, k);' });
-$('#bEditFx').onclick = () => { const e = FX.findEffect(P, P.fx.id); openEditor(e.custom ? { id: e.id, name: e.name, code: e.code } : { id: null, name: e.name + ' (meu)', code: e.code, d: e.d }); };
-$('#bCancelFx').onclick = closeEditor;
-$('#eCode').oninput = () => { if (editing) editing.code = $('#eCode').value; };
-$('#bSaveFx').onclick = () => {
-  const code = $('#eCode').value, name = $('#eName').value.trim() || 'Meu efeito';
-  try { FX.compile(code); } catch (err) { $('#eErr').textContent = 'Erro: ' + err.message; return; }
-  let e = editing.id && P.customEffects.find(x => x.id === editing.id);
-  if (e) { e.name = name; e.code = code; }
-  else { e = { id: 'c' + Date.now().toString(36), name, code, custom: true, d: editing.d }; P.customEffects.push(e); P.fxParams[e.id] = curPrm(); }
-  P.fx.id = e.id; closeEditor(); renderFx(); save();
-};
-$('#bDelFx').onclick = () => { const e = FX.findEffect(P, P.fx.id); if (!e.custom) return; P.customEffects = P.customEffects.filter(x => x.id !== e.id); delete P.fxParams[e.id]; P.fx.id = 'rainbow'; closeEditor(); renderFx(); save(); };
+const mixer = new FX.Mixer();
+const cvs = { A: $('#cvA'), B: $('#cvB') };
+let editing = null, lastT = performance.now(), selLayer = { A: 0, B: 0 }, clip = null, xfDrag = false, liveT = 0;
+const BLEND_PT = { normal: 'Normal', add: 'Somar', multiply: 'Multiplicar', screen: 'Tela', max: 'Clarear', min: 'Escurecer', sub: 'Subtrair' };
+const LV = () => P.live;
+const place = side => LV().places[side][LV().cur[side]];
+function layer(side) { const pl = place(side); if (!pl) return null; if (selLayer[side] >= pl.layers.length) selLayer[side] = pl.layers.length - 1; return pl.layers[selLayer[side]]; }
+function layerPrm(side, l) { const e = FX.findEffect(P, l.fx); return Object.assign({}, FX.DEFAULTS, e.d, l.prm); }
 
-function drawFx(dt) {
-  const s = fc._s, c = fcx; if (!s) return;
-  const e = FX.findEffect(P, P.fx.id), code = editing ? editing.code : e.code, prm = FX.prep(curPrm());
-  phase += dt * prm.speed;
-  let err = '';
-  if (code !== fxCode) { fxCode = code; try { fxFn = FX.compile(code); } catch (x) { fxFn = null; err = x.message; } if (editing) $('#eErr').textContent = err ? 'Erro: ' + err : ''; }
-  c.fillStyle = '#000'; c.fillRect(0, 0, fc.width, fc.height);
-  if (!scene.n) { c.fillStyle = '#8b95a7'; c.font = (14 * (window.devicePixelRatio || 1)) + 'px system-ui'; c.textAlign = 'center'; c.fillText('Crie elementos na aba Patch para ver os efeitos', fc.width / 2, fc.height / 2); return; }
-  if (colors.length !== scene.n * 3) colors = new Uint8ClampedArray(scene.n * 3);
-  if (fxFn) { try { FX.render(scene, fxFn, prm, phase, colors); } catch (x) { fxFn = null; err = x.message; colors.fill(0); if (editing) $('#eErr').textContent = 'Erro: ' + err; } } else colors.fill(0);
-  const bri = P.master.blackout ? 0 : P.master.brightness, r = Math.max(1.5, Math.min(s * 0.38, 9));
-  for (let k = 0; k < scene.n; k++) {
-    const o = k * 3; c.fillStyle = 'rgb(' + Math.round(colors[o] * bri) + ',' + Math.round(colors[o + 1] * bri) + ',' + Math.round(colors[o + 2] * bri) + ')';
-    if (r < 3) c.fillRect(scene.WX[k] * s - r, scene.WY[k] * s - r, r * 2, r * 2); else { c.beginPath(); c.arc(scene.WX[k] * s, scene.WY[k] * s, r, 0, 6.3); c.fill(); }
+function syncMixer(fade) { // manda o estado dos decks para a prévia local (o servidor faz o mesmo ao salvar)
+  mixer.fadeType = LV().fadeType;
+  for (const side of ['A', 'B']) {
+    const spec = FX.deckSpec(P, side);
+    if (spec && editing && editing.side === side && spec.layers[editing.li]) spec.layers[editing.li].code = editing.code;
+    mixer.setDeck(side, spec, fade ? (LV().auto ? LV().fadeTime : 0) : 0);
   }
+}
+function liveChanged(fade) { syncMixer(fade); save(); }
+function postLive(body) { api('/api/live', body).catch(() => {}); }
+
+function thumb(pl) {
+  const l = pl.layers[0], e = FX.findEffect(P, l.fx), p = Object.assign({}, FX.DEFAULTS, e.d, l.prm);
+  if (/rainbow|plasma|spiral|colorCycle|confetti|aurora/.test(e.id)) return 'linear-gradient(90deg,#f33,#fc0,#3d6,#0cf,#84f,#f3a)';
+  if (e.id === 'fire') return 'linear-gradient(0deg,#fd0,#f40,#300)';
+  return 'linear-gradient(135deg,' + p.c1 + ',' + (p.c2 === '#000000' ? '#0b0d12' : p.c2) + ')';
+}
+function fxOptions(cur) {
+  const o = e => `<option value="${esc(e.id)}" ${e.id === cur ? 'selected' : ''}>${esc(e.name)}</option>`;
+  return '<optgroup label="Prontos">' + FX.BUILTIN.map(o).join('') + '</optgroup>' + (P.customEffects.length ? '<optgroup label="Meus efeitos">' + P.customEffects.map(o).join('') + '</optgroup>' : '');
+}
+function renderDeck(side) {
+  const lv = LV(), st = lv.storage[side] | 0, arr = lv.places[side], pl = place(side), l = layer(side);
+  let s = '<div class="sts">' + Array.from({ length: FX.STORAGES }, (_, k) => `<button data-st="${k}" class="${k === st ? 'on' : ''} ${arr.slice(k * FX.PER, (k + 1) * FX.PER).some(Boolean) ? 'has' : ''}">S${k + 1}</button>`).join('') + '</div><div class="places">';
+  for (let k = st * FX.PER; k < (st + 1) * FX.PER; k++) {
+    const p = arr[k];
+    s += p ? `<button data-pl="${k}" class="${k === lv.cur[side] ? 'cur' : ''}" style="background:${thumb(p)}"><i>${k % FX.PER + 1}</i><span>${esc(p.name)}</span></button>`
+           : `<button data-pl="${k}" class="empty ${k === lv.cur[side] ? 'cur' : ''}"><i>${k % FX.PER + 1}</i><span>vazia</span></button>`;
+  }
+  s += `</div><div class="row" style="margin-top:8px"><button class="sm" data-act="ren">Renomear</button><button class="sm" data-act="copy">Copiar</button><button class="sm" data-act="paste" ${clip ? '' : 'disabled'}>Colar</button><button class="sm dan" data-act="clear">Limpar</button></div>
+    <div class="grid" style="margin-top:10px"><label><span>Submaster</span><input type="range" data-dk="sub" min="0" max="1" step="0.01" value="${lv.sub[side]}"></label><label><span>Velocidade do deck</span><input type="range" data-dk="speed" min="0" max="3" step="0.05" value="${lv.speed[side]}"></label></div>`;
+  if (pl && l) {
+    const p = layerPrm(side, l), e = FX.findEffect(P, l.fx);
+    s += '<h4>Camadas (de baixo para cima)</h4>' + pl.layers.map((y, k) => `<div class="lay ${k === selLayer[side] ? 'on' : ''}" data-li="${k}">
+        <input type="checkbox" data-lk="on" ${y.on !== false ? 'checked' : ''} title="Ligar camada"><b>${k + 1}. ${esc(FX.findEffect(P, y.fx).name)}</b>
+        <select data-lk="blend" title="Mistura">${FX.BLENDS.map(b => `<option value="${b}" ${b === (y.blend || 'normal') ? 'selected' : ''}>${BLEND_PT[b]}</option>`).join('')}</select>
+        <input type="range" data-lk="op" min="0" max="1" step="0.01" value="${y.op == null ? 1 : y.op}" title="Opacidade"></div>`).join('')
+      + `<div class="row"><button class="sm" data-act="ladd">+ Camada</button><button class="sm" data-act="lup">Subir</button><button class="sm dan" data-act="ldel" ${pl.layers.length < 2 ? 'disabled' : ''}>Remover</button></div>
+      <h4>Efeito da camada ${selLayer[side] + 1}</h4>
+      <div class="grid">
+        <label style="grid-column:1/-1"><span>Efeito</span><select data-pk="fx">${fxOptions(e.id)}</select></label>
+        <label><span>Velocidade</span><input type="range" data-pk="speed" min="0" max="5" step="0.05" value="${p.speed}"></label>
+        <label><span>Tamanho</span><input type="range" data-pk="size" min="0" max="1" step="0.01" value="${p.size}"></label>
+        <label><span>Cor 1</span><input type="color" data-pk="c1" value="${esc(p.c1)}"></label>
+        <label><span>Cor 2</span><input type="color" data-pk="c2" value="${esc(p.c2)}"></label>
+        <label><span>Direção</span><select data-pk="rot">${[[0, '→ Direita'], [180, '← Esquerda'], [270, '↓ Baixo'], [90, '↑ Cima']].map(o => `<option value="${o[0]}" ${+p.rot === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+        <label><span>Mapeamento</span><select data-pk="map">${[['xy', 'Posição no desenho'], ['linear', 'Ao longo de cada elemento'], ['global', 'Sequência de todos os pixels']].map(o => `<option value="${o[0]}" ${p.map === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="sm pri" data-act="fnew">+ Novo efeito</button><button class="sm" data-act="fedit">Editar código</button>${e.custom ? '<button class="sm dan" data-act="fdel">Excluir efeito</button>' : ''}</div>`;
+  } else s += '<p class="mut" style="margin-top:12px">Cena vazia: toque nela de novo para criar, ou escolha outra.</p>';
+  $('#deck' + side).innerHTML = s;
+  $('#now' + side).textContent = pl ? 'S' + (Math.floor(lv.cur[side] / FX.PER) + 1) + ' · ' + (lv.cur[side] % FX.PER + 1) + ' · ' + pl.name : '';
+}
+function renderLive() {
+  renderDeck('A'); renderDeck('B');
+  $('#fTime').value = LV().fadeTime; $('#fType').value = LV().fadeType; $('#fAuto').checked = !!LV().auto;
+}
+for (const side of ['A', 'B']) {
+  const box = $('#deck' + side);
+  box.addEventListener('click', e => {
+    const t = e.target.closest('button,[data-li]'); if (!t) return;
+    const d = t.dataset, lv = LV(), pl = place(side);
+    if (d.st !== undefined) { lv.storage[side] = +d.st; save(); return renderDeck(side); }
+    if (d.pl !== undefined) {
+      const k = +d.pl;
+      if (!lv.places[side][k]) { if (lv.cur[side] !== k) { lv.cur[side] = k; closeEditor(); liveChanged(true); return renderDeck(side); } lv.places[side][k] = FX.newPlace(FX.BUILTIN[1]); }
+      lv.cur[side] = k; selLayer[side] = 0; closeEditor(); liveChanged(true); return renderDeck(side);
+    }
+    if (d.li !== undefined && !e.target.dataset.lk) { selLayer[side] = +d.li; closeEditor(); return renderDeck(side); }
+    const act = d.act; if (!act) return;
+    if (act === 'copy' && pl) { clip = JSON.stringify(pl); return renderLive(); }
+    if (act === 'paste' && clip) { lv.places[side][lv.cur[side]] = JSON.parse(clip); selLayer[side] = 0; }
+    else if (act === 'clear') lv.places[side][lv.cur[side]] = null;
+    else if (act === 'ren' && pl) {
+      openDlg(`<h2>Nome da cena</h2><input type="text" id="rnN" maxlength="24" value="${esc(pl.name)}"><div class="row" style="margin-top:14px"><button class="pri" id="rnOk">OK</button><button data-close>Cancelar</button></div>`);
+      $('#rnOk').onclick = () => { pl.name = $('#rnN').value.trim() || pl.name; dlg.close(); save(); renderDeck(side); };
+      return;
+    }
+    else if (act === 'ladd' && pl) { pl.layers.push({ fx: 'solid', prm: {}, op: 1, blend: 'add', on: true }); selLayer[side] = pl.layers.length - 1; }
+    else if (act === 'ldel' && pl && pl.layers.length > 1) pl.layers.splice(selLayer[side], 1);
+    else if (act === 'lup' && pl && selLayer[side] < pl.layers.length - 1) { const k = selLayer[side]; pl.layers.splice(k + 1, 0, pl.layers.splice(k, 1)[0]); selLayer[side] = k + 1; }
+    else if (act === 'fnew') return openEditor({ id: null, side, li: selLayer[side], name: 'Meu efeito', code: '// onda colorida: troque os números e veja o resultado ao vivo\nvar k = 0.5 + 0.5*sin((x*4 - t)*PI);\nreturn h.mix(c2, c1, k);' });
+    else if (act === 'fedit') { const y = layer(side), fx = FX.findEffect(P, y.fx); return openEditor(fx.custom ? { id: fx.id, side, li: selLayer[side], name: fx.name, code: fx.code } : { id: null, side, li: selLayer[side], name: fx.name + ' (meu)', code: fx.code, d: fx.d }); }
+    else if (act === 'fdel') { const y = layer(side), fx = FX.findEffect(P, y.fx); if (!fx.custom) return; P.customEffects = P.customEffects.filter(x => x.id !== fx.id); }
+    else return;
+    closeEditor(); liveChanged(false); renderLive();
+  });
+  const onInput = (e, final) => {
+    const t = e.target, d = t.dataset, lv = LV(), pl = place(side);
+    const v = t.type === 'checkbox' ? t.checked : (t.type === 'range' ? +t.value : t.value);
+    if (d.dk) lv[d.dk][side] = v;
+    else if (d.lk && pl) { const row = t.closest('[data-li]'); pl.layers[+row.dataset.li][d.lk] = v; }
+    else if (d.pk && pl) {
+      const l = layer(side);
+      if (d.pk === 'fx') { l.fx = v; l.prm = {}; if (pl.layers.length === 1) pl.name = FX.findEffect(P, v).name; closeEditor(); }
+      else l.prm = Object.assign(layerPrm(side, l), { [d.pk]: d.pk === 'rot' ? +v : v });
+    } else return;
+    liveChanged(false);
+    if (final && (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'color')) renderDeck(side);
+  };
+  box.addEventListener('input', e => onInput(e, false));
+  box.addEventListener('change', e => onInput(e, true));
+}
+// crossfader
+const xf = $('#xf');
+xf.addEventListener('pointerdown', () => { xfDrag = true; });
+window.addEventListener('pointerup', () => { xfDrag = false; });
+xf.addEventListener('input', () => { const v = +xf.value; LV().x = v; mixer.setX(v); const now = Date.now(); if (now - liveT > 40) { liveT = now; postLive({ x: v }); } });
+xf.addEventListener('change', () => { postLive({ x: +xf.value }); });
+function fadeTo(to) { LV().x = to; mixer.setX(mixer.x, to, LV().fadeTime); postLive({ to, time: LV().fadeTime }); }
+$('#toA').onclick = () => fadeTo(0); $('#toB').onclick = () => fadeTo(1);
+$('#fTime').onchange = e => { LV().fadeTime = Math.max(0, Math.min(60, +e.target.value || 0)); e.target.value = LV().fadeTime; liveChanged(false); };
+$('#fType').onchange = e => { LV().fadeType = e.target.value; liveChanged(false); };
+$('#fAuto').onchange = e => { LV().auto = e.target.checked; liveChanged(false); };
+
+// editor de efeitos (vale para a camada escolhida)
+function openEditor(ed) { editing = ed; $('#editor').style.display = ''; $('#eName').value = ed.name; $('#eCode').value = ed.code; $('#eErr').textContent = ''; $('#eWhere').textContent = '· Deck ' + ed.side + ', camada ' + (ed.li + 1); syncMixer(false); $('#editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function closeEditor() { if (!editing) return; editing = null; $('#editor').style.display = 'none'; syncMixer(false); }
+$('#bCancelFx').onclick = closeEditor;
+$('#eCode').oninput = () => { if (!editing) return; editing.code = $('#eCode').value; let err = ''; try { FX.compile(editing.code); } catch (x) { err = 'Erro: ' + x.message; } $('#eErr').textContent = err; if (!err) syncMixer(false); };
+$('#bSaveFx').onclick = () => {
+  const code = $('#eCode').value, name = $('#eName').value.trim() || 'Meu efeito', ed = editing;
+  try { FX.compile(code); } catch (err) { $('#eErr').textContent = 'Erro: ' + err.message; return; }
+  let e = ed.id && P.customEffects.find(x => x.id === ed.id);
+  if (e) { e.name = name; e.code = code; }
+  else { e = { id: 'c' + Date.now().toString(36), name, code, custom: true, d: ed.d }; P.customEffects.push(e); }
+  const pl = LV().places[ed.side][LV().cur[ed.side]], l = pl && pl.layers[ed.li];
+  if (l) { l.fx = e.id; if (pl.layers.length === 1) pl.name = name; }
+  editing = null; $('#editor').style.display = 'none'; liveChanged(false); renderLive();
+};
+
+function drawBuf(c, buf, bri) {
+  const s = c._s, x = c.getContext('2d'); if (!s) return;
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+  const r = Math.max(1.2, Math.min(s * 0.38, 9)), n = scene.n;
+  for (let k = 0; k < n; k++) {
+    const o = k * 3; x.fillStyle = 'rgb(' + Math.round(buf[o] * bri) + ',' + Math.round(buf[o + 1] * bri) + ',' + Math.round(buf[o + 2] * bri) + ')';
+    if (r < 3) x.fillRect(scene.WX[k] * s - r, scene.WY[k] * s - r, r * 2, r * 2); else { x.beginPath(); x.arc(scene.WX[k] * s, scene.WY[k] * s, r, 0, 6.3); x.fill(); }
+  }
+}
+function drawLive(dt) {
+  if (mixer.scene !== scene) mixer.setScene(scene);
+  mixer.frame(dt, true);
+  if (!xfDrag) xf.value = mixer.x;
+  if (!scene.n) { const c = fcx; c.fillStyle = '#000'; c.fillRect(0, 0, fc.width, fc.height); c.fillStyle = '#8b95a7'; c.font = (14 * (window.devicePixelRatio || 1)) + 'px system-ui'; c.textAlign = 'center'; c.fillText('Crie elementos na aba Patch para ver os efeitos', fc.width / 2, fc.height / 2); return; }
+  drawBuf(cvs.A, mixer.A, 1); drawBuf(cvs.B, mixer.B, 1);
+  drawBuf(fc, mixer.out, P.master.blackout ? 0 : P.master.brightness);
+  const err = mixer.errors() || (S.stats && S.stats.fxError) || ''; if ($('#fxErr').textContent !== err) $('#fxErr').textContent = err;
 }
 function loop(now) {
   const dt = Math.min(0.2, (now - lastT) / 1000); lastT = now;
-  if (P) { if (tab === 'patch') drawPatch(); else if (tab === 'fx') drawFx(dt); }
+  if (P) { if (tab === 'patch') drawPatch(); else if (tab === 'fx') drawLive(dt); }
   requestAnimationFrame(loop);
 }
 
@@ -629,10 +753,11 @@ function loop(now) {
 (async function init() {
   P = await api('/api/project');
   P.fixtures.forEach(f => { if (!f.pixels || !f.pixels.length) f.pixels = FX.genPixels(f); });
-  scene = FX.buildScene(P.fixtures);
+  FX.ensureLive(P);
+  scene = FX.buildScene(P.fixtures); mixer.setScene(scene); mixer.setX(P.live.x); syncMixer(false);
   $('#cW').value = P.canvas.w; $('#cH').value = P.canvas.h;
   if (P.highlight) { P.highlight = null; save(); }
-  renderMaster(); renderFix(); renderFx(); setTool('move'); fitAll();
+  renderMaster(); renderFix(); renderLive(); setTool('move'); fitAll();
   await pollState(); setInterval(pollState, 2000);
   pollUpd(); setInterval(pollUpd, 5000);
   requestAnimationFrame(loop);

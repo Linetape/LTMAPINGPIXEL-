@@ -30,8 +30,10 @@ ABAS
   e sequencia universos e IPs de varios de uma vez. "+ Manual" adiciona um controlador pelo IP.
 - Patch: cria matriz, linha, retangulo, circulo ou desenho livre, com a quantidade de pixels
   que voce definir. Cada elemento tem destino (IP), universo, canal e ordem de cor.
-- Efeitos: 27 efeitos prontos com velocidade, tamanho, cores e direcao; "+ Novo efeito" abre
-  o editor para criar os seus (ou "Editar / duplicar" para partir de um pronto).
+- Ao vivo: dois decks (A e B). Cada deck tem 8 bancos (S1 a S8) com 16 cenas; cada cena tem uma
+  ou mais camadas de efeito, com mistura e opacidade. O crossfader no meio passa de um deck para o
+  outro, na mao ou pelos botoes A e B com tempo e tipo de fade. Ha 27 efeitos prontos e
+  "+ Novo efeito" abre o editor para criar os seus.
 
 OBSERVACOES
 - Na primeira vez o Windows pergunta sobre o firewall: permita, senao a busca nao acha os controladores.

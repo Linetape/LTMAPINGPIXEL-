@@ -43,7 +43,7 @@ exports.start = function (ctx) {
     w.webContents.on('did-fail-load', (e, code, desc) => end(false, { erro: 'a tela não carregou: ' + desc }));
     w.webContents.on('did-finish-load', () => setTimeout(async () => {
       try {
-        const o = JSON.parse(await w.webContents.executeJavaScript("JSON.stringify({ projeto: typeof P !== 'undefined' && !!P, efeitos: document.querySelectorAll('#fxg button').length, abas: document.querySelectorAll('nav button').length })"));
+        const o = JSON.parse(await w.webContents.executeJavaScript("JSON.stringify({ projeto: typeof P !== 'undefined' && !!P, efeitos: document.querySelectorAll('#deckA .places button, #deckB .places button').length, abas: document.querySelectorAll('nav button').length })"));
         const st = await (await fetch('http://127.0.0.1:' + engine.server.address().port + '/api/state')).json();
         o.artnet = st.bound;
         const tela = o.projeto && o.efeitos >= 20 && o.abas === 3 && Array.isArray(st.nodes);

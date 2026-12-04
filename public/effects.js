@@ -175,7 +175,119 @@
     return { universes: l[0] + 1, last: [l[0], l[1] + cpp(f)] };
   }
 
+  // ---------- mesa ao vivo: 2 decks (A/B), camadas, fade entre cenas e crossfader ----------
+  var BLENDS = ['normal', 'add', 'multiply', 'screen', 'max', 'min', 'sub'];
+  var FADES = ['cross', 'white', 'black', 'wipe'];
+  var STORAGES = 8, PER = 16, PLACES = STORAGES * PER;
+  function blendInto(dst, src, n3, op, mode) {
+    var i, d, s, r;
+    for (i = 0; i < n3; i++) {
+      d = dst[i]; s = src[i];
+      if (mode === 'add') r = d + s; else if (mode === 'multiply') r = d * s / 255; else if (mode === 'screen') r = 255 - (255 - d) * (255 - s) / 255;
+      else if (mode === 'max') r = d > s ? d : s; else if (mode === 'min') r = d < s ? d : s; else if (mode === 'sub') r = d - s; else r = s;
+      dst[i] = d + (r - d) * op;
+    }
+  }
+  function Mixer() {
+    this.scene = buildScene([]); this.x = 0; this.target = null; this.rate = 0; this.fadeType = 'cross'; this.cache = {}; this.cacheN = 0;
+    this.d = { A: { cur: null, prev: null, f: 1, ft: 0, sub: 1, speed: 1 }, B: { cur: null, prev: null, f: 1, ft: 0, sub: 1, speed: 1 } };
+    this.alloc();
+  }
+  Mixer.prototype.alloc = function () { var n = this.scene.n * 3; this.A = new Uint8ClampedArray(n); this.B = new Uint8ClampedArray(n); this.out = new Uint8ClampedArray(n); this.tmp = new Uint8ClampedArray(n); this.prevBuf = new Uint8ClampedArray(n); };
+  Mixer.prototype.setScene = function (s) { this.scene = s; this.alloc(); };
+  Mixer.prototype.code = function (code) {
+    var c = this.cache[code]; if (c) return c;
+    if (this.cacheN > 200) { this.cache = {}; this.cacheN = 0; }
+    try { c = { fn: compile(code), err: '' }; } catch (e) { c = { fn: null, err: String(e.message) }; }
+    this.cache[code] = c; this.cacheN++; return c;
+  };
+  Mixer.prototype.setDeck = function (side, spec, fadeTime) {
+    var d = this.d[side], old = d.cur, self = this;
+    if (!spec) { if (old) { d.prev = old; d.cur = null; d.f = fadeTime > 0 ? 0 : 1; d.ft = fadeTime; } return; }
+    d.sub = spec.sub; d.speed = spec.speed;
+    var same = !!old && old.key === spec.key;
+    var pl = { key: spec.key, layers: spec.layers.map(function (l, i) {
+      var c = self.code(l.code);
+      return { fn: c.fn, err: c.err, prm: prep(l.prm), op: clamp(+l.op, 0, 1), blend: l.blend, on: l.on !== false, phase: same && old.layers[i] ? old.layers[i].phase : 0 };
+    }) };
+    d.cur = pl;
+    if (!same) { d.prev = old; d.f = (fadeTime > 0 && old) ? 0 : 1; d.ft = fadeTime; }
+  };
+  Mixer.prototype.setX = function (x, to, time) {
+    if (to === null || to === undefined) { this.x = clamp(+x || 0, 0, 1); this.target = null; }
+    else if (!(time > 0)) { this.x = clamp(+to, 0, 1); this.target = null; }
+    else { this.target = clamp(+to, 0, 1); this.rate = 1 / time; }
+  };
+  Mixer.prototype.renderPlace = function (pl, dt, speed, buf) {
+    buf.fill(0); if (!pl) return;
+    for (var i = 0; i < pl.layers.length; i++) {
+      var l = pl.layers[i]; if (!l.fn || !l.on) continue;
+      l.phase += dt * l.prm.speed * speed;
+      try { render(this.scene, l.fn, l.prm, l.phase, this.tmp); blendInto(buf, this.tmp, buf.length, l.op, l.blend); }
+      catch (e) { l.err = String(e.message); l.fn = null; }
+    }
+  };
+  Mixer.prototype.renderDeck = function (side, dt) {
+    var d = this.d[side], buf = this[side], i, n = buf.length, p = this.prevBuf;
+    this.renderPlace(d.cur, dt, d.speed, buf);
+    if (d.f < 1) {
+      d.f += d.ft > 0 ? dt / d.ft : 1;
+      if (d.f >= 1) { d.f = 1; d.prev = null; }
+      else { this.renderPlace(d.prev, dt, d.speed, p); for (i = 0; i < n; i++) buf[i] = p[i] + (buf[i] - p[i]) * d.f; }
+    }
+    if (d.sub < 1) for (i = 0; i < n; i++) buf[i] = buf[i] * d.sub;
+  };
+  Mixer.prototype.frame = function (dt, all) {
+    if (this.target !== null) {
+      var dir = this.target > this.x ? 1 : -1; this.x += dir * this.rate * dt;
+      if ((dir > 0 && this.x >= this.target) || (dir < 0 && this.x <= this.target)) { this.x = this.target; this.target = null; }
+    }
+    var x = this.x, A = this.A, B = this.B, o = this.out, n = o.length, i, k, t = this.fadeType;
+    if (all || x < 1) this.renderDeck('A', dt); else A.fill(0);
+    if (all || x > 0) this.renderDeck('B', dt); else B.fill(0);
+    if (x <= 0) o.set(A); else if (x >= 1) o.set(B);
+    else if (t === 'white' || t === 'black') {
+      var mid = t === 'white' ? 255 : 0;
+      if (x < 0.5) { k = x * 2; for (i = 0; i < n; i++) o[i] = A[i] + (mid - A[i]) * k; }
+      else { k = (x - 0.5) * 2; for (i = 0; i < n; i++) o[i] = mid + (B[i] - mid) * k; }
+    } else if (t === 'wipe') {
+      var X = this.scene.X, src; for (i = 0; i < n; i += 3) { src = X[i / 3] < x ? B : A; o[i] = src[i]; o[i + 1] = src[i + 1]; o[i + 2] = src[i + 2]; }
+    } else for (i = 0; i < n; i++) o[i] = A[i] + (B[i] - A[i]) * x;
+    return o;
+  };
+  Mixer.prototype.errors = function () {
+    var out = [], d = this.d;
+    ['A', 'B'].forEach(function (s) { if (d[s].cur) d[s].cur.layers.forEach(function (l, i) { if (l.err) out.push('Deck ' + s + ', camada ' + (i + 1) + ': ' + l.err); }); });
+    return out.join(' | ');
+  };
+
+  function newPlace(e, prm) { return { name: e.name, layers: [{ fx: e.id, prm: prm || {}, op: 1, blend: 'normal', on: true }] }; }
+  function ensureLive(p) { // cria a mesa ao vivo em projetos novos ou antigos
+    var lv = p.live, k, s;
+    if (!lv || !lv.places) {
+      lv = p.live = { places: { A: [], B: [] }, cur: { A: 0, B: 0 }, storage: { A: 0, B: 0 }, x: 0, fadeTime: 2, fadeType: 'cross', auto: true, sub: { A: 1, B: 1 }, speed: { A: 1, B: 1 } };
+      for (k = 0; k < BUILTIN.length; k++) { if (k < PER) lv.places.A[k] = newPlace(BUILTIN[k]); else lv.places.B[k - PER] = newPlace(BUILTIN[k]); }
+      if (p.fx && p.fx.id && p.fx.id !== 'rainbow') { // projeto antigo: o efeito que estava ativo vai para a primeira cena do deck A
+        var e = findEffect(p, p.fx.id); lv.places.A[0] = newPlace(e, (p.fxParams || {})[e.id]);
+      } else lv.cur.A = 1;
+    }
+    for (s = 0; s < 2; s++) { var side = s ? 'B' : 'A', arr = lv.places[side] || (lv.places[side] = []); for (k = 0; k < PLACES; k++) if (!arr[k] || !arr[k].layers || !arr[k].layers.length) arr[k] = null; arr.length = PLACES; }
+    lv.cur = lv.cur || { A: 0, B: 0 }; lv.storage = lv.storage || { A: 0, B: 0 }; lv.sub = lv.sub || { A: 1, B: 1 }; lv.speed = lv.speed || { A: 1, B: 1 };
+    if (FADES.indexOf(lv.fadeType) < 0) lv.fadeType = 'cross';
+    lv.fadeTime = clamp(+lv.fadeTime || 0, 0, 60); lv.x = clamp(+lv.x || 0, 0, 1);
+    return p;
+  }
+  function deckSpec(p, side) {
+    var lv = p.live, idx = lv.cur[side], pl = lv.places[side][idx]; if (!pl) return null;
+    return { key: side + idx, sub: clamp(+lv.sub[side], 0, 1), speed: clamp(+lv.speed[side], 0, 10), layers: pl.layers.map(function (l) {
+      var e = findEffect(p, l.fx), prm = {}, k, src = [DEFAULTS, e.d || {}, l.prm || {}];
+      for (var s = 0; s < 3; s++) for (k in src[s]) prm[k] = src[s][k];
+      return { code: String(e.code || ''), prm: prm, op: l.op == null ? 1 : l.op, blend: BLENDS.indexOf(l.blend) < 0 ? 'normal' : l.blend, on: l.on !== false };
+    }) };
+  }
+
   return { H: H, BUILTIN: BUILTIN, DEFAULTS: DEFAULTS, compile: compile, hex: hex, allEffects: allEffects, findEffect: findEffect, paramsFor: paramsFor, prep: prep,
     buildScene: buildScene, render: render, resample: resample, genPixels: genPixels, cpp: cpp, locate: locate, span: span,
-    ORDERS: ['RGB', 'RBG', 'GRB', 'GBR', 'BRG', 'BGR', 'RGBW', 'GRBW'] };
+    ORDERS: ['RGB', 'RBG', 'GRB', 'GBR', 'BRG', 'BGR', 'RGBW', 'GRBW'],
+    Mixer: Mixer, BLENDS: BLENDS, FADES: FADES, STORAGES: STORAGES, PER: PER, ensureLive: ensureLive, deckSpec: deckSpec, newPlace: newPlace };
 });

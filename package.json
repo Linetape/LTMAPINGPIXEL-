@@ -1,7 +1,7 @@
 {
   "name": "ltpixel",
   "productName": "LTPIXEL",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Controle pixel a pixel de fita LED por Art-Net",
   "author": "Line Tape",
   "main": "main.js",
