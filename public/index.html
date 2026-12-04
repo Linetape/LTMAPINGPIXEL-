@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Pixel Line Tape</title>
+<style>
+:root{--bg:#0d0f14;--panel:#161a22;--panel2:#1d222c;--line:#2a313e;--txt:#e8ecf3;--mut:#8b95a7;--acc:#00c2ff;--acc2:#ff2e93;--ok:#2fd67b;--bad:#ff5468}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:.14em;font-size:15px}.brand b{color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut)}
+.chip.warn{color:#ffc857;border-color:#6b5520}.chip.bad{color:var(--bad);border-color:#6b2530}
+.master{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.master input[type=range]{width:110px}
+nav{display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);padding:12px 6px;font-size:14px;font-weight:600;border-radius:0}
+nav button.on{color:var(--txt);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1200px;margin:0 auto}
+section{display:none}section.on{display:block}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#001019;font-weight:700}
+button.dan{color:var(--bad)}button.act{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.sm{padding:5px 9px;font-size:12px}
+input[type=text],input[type=number],select,textarea{background:#0b0d12;border:1px solid var(--line);border-radius:7px;padding:7px 8px;width:100%}
+input[type=color]{width:100%;height:36px;padding:2px;background:#0b0d12;border:1px solid var(--line);border-radius:7px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+label{display:block;font-size:12px;color:var(--mut)}label>span{display:block;margin-bottom:3px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.mut{color:var(--mut);font-size:12px}
+.node{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel2)}
+.node .nm{flex:1;min-width:150px}.node .nm small{display:block;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.off{background:var(--bad)}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--mut);margin-left:6px}
+#log{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--mut);max-height:160px;overflow:auto}
+.cvwrap{background:#07080b;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;justify-content:center}
+canvas{display:block;touch-action:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tools button.on,.fxg button.on{background:var(--acc);border-color:var(--acc);color:#001019;font-weight:700}
+.fix{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel2)}
+.fix.on{border-color:var(--acc)}
+.fix .hd{display:flex;gap:8px;align-items:center;padding:9px 10px;cursor:pointer}
+.fix .hd b{flex:1}.fix .bd{padding:0 10px 10px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.fxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+.fxg button{padding:10px 6px;font-size:13px}.fxg button.cus{border-style:dashed}
+textarea{font:13px/1.45 ui-monospace,Consolas,monospace;min-height:150px;resize:vertical}
+.err{color:var(--bad);font-size:12px;min-height:16px}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(560px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin:0 0 12px;font-size:17px}dialog h4{margin:14px 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+.two{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:900px){.two{grid-template-columns:1.6fr 1fr}}
+code{background:#0b0d12;border-radius:4px;padding:1px 5px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PIXEL <b>LINE TAPE</b></div>
+  <div class="chips" id="chips"></div>
+  <div class="master">
+    <span class="mut">Master</span><input type="range" id="mBri" min="0" max="100">
+    <button id="mBO">Blackout</button>
+    <button id="mOut">Saída</button>
+  </div>
+</header>
+<nav>
+  <button data-tab="rede" class="on">Rede</button>
+  <button data-tab="patch">Patch</button>
+  <button data-tab="fx">Efeitos</button>
+</nav>
+<main>
+
+<!-- ============ REDE ============ -->
+<section id="tab-rede" class="on">
+  <div class="card">
+    <h3>Dispositivos Art-Net</h3>
+    <div class="row" style="margin-bottom:10px">
+      <button class="pri" id="bScan">Procurar</button>
+      <button id="bSeqU">Sequenciar universos</button>
+      <button id="bSeqIp">Sequenciar IPs</button>
+      <button id="bManual">+ Manual</button>
+      <label class="chk" style="margin-left:auto"><input type="checkbox" id="selAll"> Todos</label>
+    </div>
+    <div id="nodes"></div>
+    <div class="mut" id="netHint"></div>
+  </div>
+  <div class="card">
+    <h3>Saída</h3>
+    <div class="grid">
+      <label><span>Quadros por segundo</span><input type="number" id="oFps" min="1" max="60"></label>
+      <label><span>Gama (1 = desligado)</span><input type="number" id="oGamma" min="1" max="3" step="0.1"></label>
+      <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="oSync"> Enviar ArtSync</label>
+    </div>
+  </div>
+  <div class="card"><h3>Rede deste computador</h3><div id="ifs" class="mut"></div></div>
+  <div class="card"><h3>Registro</h3><div id="log"></div></div>
+</section>
+
+<!-- ============ PATCH ============ -->
+<section id="tab-patch">
+  <div class="two">
+    <div>
+      <div class="card">
+        <div class="tools" id="tools">
+          <button data-tool="move" class="on">Mover</button>
+          <button data-tool="matrix">Matriz</button>
+          <button data-tool="line">Linha</button>
+          <button data-tool="rect">Retângulo</button>
+          <button data-tool="circle">Círculo</button>
+          <button data-tool="free">Desenho livre</button>
+        </div>
+        <div id="optMatrix" class="grid" style="display:none;margin-bottom:8px">
+          <label><span>Colunas</span><input type="number" id="tCols" value="16" min="1" max="500"></label>
+          <label><span>Linhas</span><input type="number" id="tRows" value="16" min="1" max="500"></label>
+          <label><span>Espaçamento</span><input type="number" id="tSp" value="1" min="0.1" step="0.1"></label>
+          <label><span>Primeiro pixel</span><select id="tCorner"><option value="TL">Cima esquerda</option><option value="TR">Cima direita</option><option value="BL">Baixo esquerda</option><option value="BR">Baixo direita</option></select></label>
+          <label><span>Sentido</span><select id="tDir"><option value="H">Horizontal</option><option value="V">Vertical</option></select></label>
+          <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="tZig" checked> Zigue-zague</label>
+        </div>
+        <div id="optShape" class="grid" style="display:none;margin-bottom:8px">
+          <label><span>Quantidade de pixels</span><input type="number" id="tPix" value="60" min="1" max="20000"></label>
+        </div>
+        <div class="mut" id="toolHint" style="margin-bottom:8px"></div>
+        <div class="cvwrap"><canvas id="pc"></canvas></div>
+        <div class="row" style="margin-top:10px">
+          <label style="width:90px"><span>Largura</span><input type="number" id="cW" min="4" max="1000"></label>
+          <label style="width:90px"><span>Altura</span><input type="number" id="cH" min="4" max="1000"></label>
+          <label class="chk"><input type="checkbox" id="snap" checked> Encaixar na grade</label>
+          <label class="chk"><input type="checkbox" id="hl"> Acender o selecionado</label>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Elementos <span id="patchTot" style="text-transform:none;letter-spacing:0"></span></h3>
+        <div class="row" style="margin-bottom:10px">
+          <button id="bSeqPatch">Sequenciar universos</button>
+          <button class="dan" id="bClear">Limpar tudo</button>
+        </div>
+        <div id="fixes"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EFEITOS ============ -->
+<section id="tab-fx">
+  <div class="two">
+    <div>
+      <div class="card">
+        <div class="cvwrap"><canvas id="fc"></canvas></div>
+        <div class="err" id="fxErr"></div>
+      </div>
+      <div class="card">
+        <h3>Efeitos</h3>
+        <div class="fxg" id="fxg"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="pri" id="bNewFx">+ Novo efeito</button>
+          <button id="bEditFx">Editar / duplicar</button>
+          <button class="dan" id="bDelFx">Excluir</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Ajustes</h3>
+        <div class="grid">
+          <label><span>Velocidade</span><input type="range" id="pSpeed" min="0" max="5" step="0.05"></label>
+          <label><span>Tamanho</span><input type="range" id="pSize" min="0" max="1" step="0.01"></label>
+          <label><span>Cor 1</span><input type="color" id="pC1"></label>
+          <label><span>Cor 2</span><input type="color" id="pC2"></label>
+          <label><span>Direção</span><select id="pRot"><option value="0">→ Direita</option><option value="180">← Esquerda</option><option value="270">↓ Baixo</option><option value="90">↑ Cima</option></select></label>
+          <label><span>Mapeamento</span><select id="pMap"><option value="xy">Posição no desenho</option><option value="linear">Ao longo de cada elemento</option><option value="global">Sequência de todos os pixels</option></select></label>
+        </div>
+      </div>
+      <div class="card" id="editor" style="display:none">
+        <h3>Editor de efeito</h3>
+        <label><span>Nome</span><input type="text" id="eName"></label>
+        <label style="margin-top:8px"><span>Código (roda para cada pixel e devolve a cor)</span><textarea id="eCode" spellcheck="false"></textarea></label>
+        <div class="err" id="eErr"></div>
+        <div class="row"><button class="pri" id="bSaveFx">Salvar</button><button id="bCancelFx">Cancelar</button></div>
+        <p class="mut">
+          <code>x</code> <code>y</code> posição do pixel (0 a 1) · <code>u</code> posição dentro do elemento · <code>i</code> número do pixel · <code>n</code> total ·
+          <code>t</code> tempo · <code>c1</code> <code>c2</code> cores · <code>size</code> tamanho.<br>
+          Funções: <code>sin cos abs floor min max pow hypot atan2 PI</code>,
+          <code>h.hsv(matiz,sat,brilho)</code> <code>h.mix(corA,corB,k)</code> <code>h.noise(x,y)</code> <code>h.hash(a,b)</code> <code>h.fract(v)</code> <code>h.tri(v)</code> <code>h.pulse(dist,largura)</code>.<br>
+          Termine com <code>return [r, g, b];</code> (0 a 255).
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="effects.js"></script>
+<script>
+'use strict';
+const FX = PixelFX;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ipNum = ip => String(ip).split('.').reduce((a, o) => a * 256 + (+o & 255), 0);
+let P = null, S = { nodes: [], interfaces: [], stats: {}, log: [] }, scene = FX.buildScene([]);
+let tab = 'rede', sel = null, tool = 'move', selNodes = new Set(), uid = 0;
+
+async function api(p, body) {
+  const r = await fetch(p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  return r.json();
+}
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => api('/api/project', P).catch(() => {}), 200); }
+function changed() { scene = FX.buildScene(P.fixtures); colors = new Uint8ClampedArray(scene.n * 3); save(); }
+const uniTxt = u => u + ' (' + (u >> 8) + '.' + ((u >> 4) & 15) + '.' + (u & 15) + ')';
+
+// ---------- diálogo ----------
+const dlg = $('#dlg');
+function openDlg(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+dlg.addEventListener('click', e => { if (e.target.dataset.close !== undefined) dlg.close(); });
+function toast(msg) { openDlg('<p>' + esc(msg) + '</p><div class="row"><button class="pri" data-close>OK</button></div>'); }
+
+// ---------- abas e master ----------
+$$('nav button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  $$('nav button').forEach(x => x.classList.toggle('on', x === b));
+  $$('section').forEach(s => s.classList.toggle('on', s.id === 'tab-' + tab));
+  syncHighlight(); fitAll();
+});
+function renderMaster() {
+  $('#mBri').value = Math.round(P.master.brightness * 100);
+  $('#mBO').classList.toggle('act', !!P.master.blackout);
+  $('#mOut').textContent = P.master.output ? 'Saída ligada' : 'Saída desligada';
+  $('#mOut').classList.toggle('pri', !!P.master.output);
+  $('#oFps').value = P.master.fps; $('#oGamma').value = P.master.gamma; $('#oSync').checked = !!P.master.sync;
+}
+$('#mBri').oninput = e => { P.master.brightness = e.target.value / 100; save(); };
+$('#mBO').onclick = () => { P.master.blackout = !P.master.blackout; renderMaster(); save(); };
+$('#mOut').onclick = () => { P.master.output = !P.master.output; renderMaster(); save(); };
+$('#oFps').onchange = e => { P.master.fps = Math.max(1, Math.min(60, +e.target.value || 40)); renderMaster(); save(); };
+$('#oGamma').onchange = e => { P.master.gamma = Math.max(1, Math.min(3, +e.target.value || 1)); renderMaster(); save(); };
+$('#oSync').onchange = e => { P.master.sync = e.target.checked; save(); };
+
+// =====================================================================
+// REDE
+// =====================================================================
+function allNodes() {
+  const list = S.nodes.slice();
+  for (const m of P.manualNodes) if (!list.some(n => n.ip === m.ip)) list.push({ key: 'm#' + m.ip, ip: m.ip, shortName: m.name || 'Manual', manual: true, numPorts: 0, universes: [], bindIndex: 0 });
+  return list.sort((a, b) => ipNum(a.ip) - ipNum(b.ip) || a.bindIndex - b.bindIndex);
+}
+function renderNet() {
+  const list = allNodes();
+  $('#nodes').innerHTML = list.length ? list.map(n => `
+    <div class="node">
+      ${n.manual ? '<span style="width:18px"></span>' : `<input type="checkbox" data-sel="${esc(n.key)}" ${selNodes.has(n.key) ? 'checked' : ''}>`}
+      <span class="dot ${n.manual ? '' : n.online ? 'on' : 'off'}"></span>
+      <div class="nm"><b>${esc(n.shortName || 'Sem nome')}</b>${n.manual ? '<span class="tag">manual</span>' : ''}${n.bindIndex > 1 ? `<span class="tag">bloco ${n.bindIndex}</span>` : ''}${n.dhcp ? '<span class="tag">DHCP</span>' : ''}
+        <small>${esc(n.ip)}${n.mac ? ' · ' + esc(n.mac) : ''}${n.manual ? '' : ' · ' + n.numPorts + ' porta(s) · universo ' + (n.universes.length ? n.universes.join(', ') : '—')}</small></div>
+      <div class="row">${n.manual ? `<button class="sm dan" data-rm="${esc(n.ip)}">Remover</button>` : `<button class="sm" data-cfg="${esc(n.key)}">Configurar</button><button class="sm" data-id="${esc(n.key)}">Identificar</button>`}</div>
+    </div>`).join('') : '<p class="mut">Nenhum dispositivo encontrado ainda. Toque em Procurar.</p>';
+  $('#netHint').innerHTML = S.bound === false ? '<span style="color:#ffc857">A porta 6454 está em uso por outro programa Art-Net; feche-o para a descoberta funcionar.</span>'
+    : 'O computador precisa estar na mesma faixa de IP dos controladores (ex.: 2.x.x.x, 10.x.x.x ou 192.168.x.x). Controladores que não respondem à busca podem ser adicionados em "+ Manual".';
+  $('#ifs').innerHTML = S.interfaces.length ? S.interfaces.map(i => `${esc(i.name)}: <b style="color:var(--txt)">${esc(i.ip)}</b> / ${esc(i.mask)}`).join('<br>') : 'Nenhuma rede ativa.';
+  $('#log').innerHTML = S.log.slice().reverse().map(l => new Date(l.t).toLocaleTimeString() + '  ' + esc(l.msg)).join('<br>');
+  const st = S.stats || {};
+  $('#chips').innerHTML = `<span class="chip">${S.nodes.filter(n => n.online).length} dispositivo(s)</span><span class="chip">${st.pixels || 0} pixels</span><span class="chip">${st.universes || 0} universo(s)</span><span class="chip">${st.fps || 0} qps</span>`
+    + (P.master.blackout ? '<span class="chip warn">Blackout</span>' : '') + (!P.master.output ? '<span class="chip warn">Saída desligada</span>' : '') + (st.fxError ? '<span class="chip bad">Erro no efeito</span>' : '');
+}
+$('#nodes').addEventListener('click', async e => {
+  const d = e.target.dataset;
+  if (d.sel) { e.target.checked ? selNodes.add(d.sel) : selNodes.delete(d.sel); }
+  else if (d.cfg) cfgNode(S.nodes.find(n => n.key === d.cfg));
+  else if (d.id) { const n = S.nodes.find(x => x.key === d.id); if (!n) return; await api('/api/node/identify', { ip: n.ip, bindIndex: n.bindIndex, on: true }); setTimeout(() => api('/api/node/identify', { ip: n.ip, bindIndex: n.bindIndex, on: false }), 4000); }
+  else if (d.rm) { P.manualNodes = P.manualNodes.filter(m => m.ip !== d.rm); save(); renderNet(); }
+});
+$('#selAll').onchange = e => { selNodes = new Set(e.target.checked ? S.nodes.map(n => n.key) : []); renderNet(); };
+$('#bScan').onclick = async () => { await api('/api/scan', {}); setTimeout(pollState, 700); };
+$('#bManual').onclick = () => {
+  openDlg(`<h2>Adicionar dispositivo manual</h2><p class="mut">Para controladores que recebem Art-Net mas não respondem à busca. O endereço fica disponível como destino no patch.</p>
+    <div class="grid"><label><span>Nome</span><input type="text" id="mName" value="Controlador"></label><label><span>IP</span><input type="text" id="mIp" placeholder="192.168.1.50"></label></div>
+    <div class="row" style="margin-top:14px"><button class="pri" id="mOk">Adicionar</button><button data-close>Cancelar</button></div>`);
+  $('#mOk').onclick = () => {
+    const ip = $('#mIp').value.trim(); if (!/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return;
+    P.manualNodes = P.manualNodes.filter(m => m.ip !== ip).concat([{ name: $('#mName').value.trim(), ip }]);
+    save(); api('/api/scan', { ip }); dlg.close(); renderNet();
+  };
+};
+function cfgNode(n) {
+  if (!n) return;
+  const u0 = n.universes[0] || 0, ports = Math.max(1, n.numPorts);
+  openDlg(`<h2>${esc(n.shortName || 'Dispositivo')} <span class="mut">${esc(n.ip)}</span></h2>
+    <h4>Nome</h4>
+    <div class="grid"><label><span>Nome curto</span><input type="text" id="cSn" maxlength="17" value="${esc(n.shortName)}"></label><label><span>Nome longo</span><input type="text" id="cLn" maxlength="63" value="${esc(n.longName)}"></label></div>
+    <h4>Universos</h4>
+    <div class="grid">
+      <label><span>Universo inicial (0–32767)</span><input type="number" id="cU" min="0" max="32767" value="${u0}"></label>
+      <label><span>Net (0–127)</span><input type="number" id="cNet" min="0" max="127" value="${n.net}"></label>
+      <label><span>Sub-net (0–15)</span><input type="number" id="cSub" min="0" max="15" value="${n.sub}"></label>
+      ${Array.from({ length: ports }, (_, k) => `<label><span>Porta ${k + 1} (0–15)</span><input type="number" class="cP" min="0" max="15" value="${n.swOut[k] & 15}"></label>`).join('')}
+    </div>
+    <div class="err" id="cWarn"></div>
+    <div class="row"><button class="pri" id="cAddr">Gravar nome e universos</button></div>
+    <h4>Endereço IP</h4>
+    <div class="grid">
+      <label><span>Novo IP</span><input type="text" id="cIp" value="${esc(n.ip)}"></label>
+      <label><span>Máscara</span><input type="text" id="cMask" placeholder="255.255.255.0"></label>
+      <label><span>Gateway (opcional)</span><input type="text" id="cGw"></label>
+      <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="cDhcp" ${n.dhcp ? 'checked' : ''}> DHCP</label>
+    </div>
+    <p class="mut">Se vários controladores estiverem com o mesmo IP de fábrica, ligue um de cada vez para trocar o IP.</p>
+    <div class="row"><button class="pri" id="cIpOk">Gravar IP</button><button data-close style="margin-left:auto">Fechar</button></div>`);
+  $('#cU').oninput = () => {
+    const u = Math.max(0, Math.min(32767, +$('#cU').value | 0));
+    $('#cNet').value = u >> 8; $('#cSub').value = (u >> 4) & 15;
+    $$('.cP').forEach((el, k) => el.value = Math.min(15, (u & 15) + k));
+    $('#cWarn').textContent = (u & 15) + ports > 16 ? 'As portas de um mesmo dispositivo dividem o mesmo Net/Sub-net: comece em um universo que deixe todas as portas no mesmo bloco de 16.' : '';
+  };
+  $('#cAddr').onclick = async () => {
+    await api('/api/node/address', { ip: n.ip, bindIndex: n.bindIndex, net: +$('#cNet').value, sub: +$('#cSub').value, swOut: $$('.cP').map(el => +el.value), shortName: $('#cSn').value, longName: $('#cLn').value });
+    dlg.close(); setTimeout(pollState, 900);
+  };
+  $('#cIpOk').onclick = async () => {
+    const newIp = $('#cIp').value.trim();
+    const r = await api('/api/node/ipprog', { ip: n.ip, newIp, mask: $('#cMask').value.trim(), gateway: $('#cGw').value.trim(), dhcp: $('#cDhcp').checked });
+    if (r.error) return toast(r.error);
+    if (!$('#cDhcp').checked && newIp !== n.ip) remapIps({ [n.ip]: newIp });
+    dlg.close(); setTimeout(() => api('/api/nodes/clear', {}), 1500);
+  };
+}
+function remapIps(map) {
+  P.fixtures.forEach(f => { if (map[f.ip]) f.ip = map[f.ip]; });
+  P.manualNodes.forEach(m => { if (map[m.ip]) m.ip = map[m.ip]; });
+  save(); renderFix();
+}
+function pickedNodes() {
+  const l = allNodes().filter(n => !n.manual && selNodes.has(n.key));
+  if (!l.length) toast('Marque os dispositivos na lista (ou "Todos") antes de sequenciar.');
+  return l;
+}
+$('#bSeqU').onclick = () => {
+  const l = pickedNodes(); if (!l.length) return;
+  openDlg(`<h2>Sequenciar universos</h2><p class="mut">Os dispositivos marcados recebem universos em sequência, na ordem dos IPs.</p>
+    <label style="max-width:200px"><span>Universo inicial</span><input type="number" id="sU" min="0" max="32767" value="0"></label>
+    <div id="sPlan" style="margin:12px 0"></div>
+    <div class="row"><button class="pri" id="sOk">Aplicar</button><button data-close>Cancelar</button></div>`);
+  const keys = l.map(n => n.key);
+  const prev = async () => {
+    const r = await api('/api/sequence/universes', { keys, start: +$('#sU').value, dry: true });
+    $('#sPlan').innerHTML = '<table><tr><th>Dispositivo</th><th>IP</th><th>Universos</th></tr>' + r.plan.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.ip)}</td><td>${p.start}${p.end > p.start ? ' a ' + p.end : ''}${p.moved ? ' *' : ''}</td></tr>`).join('') + '</table>'
+      + (r.plan.some(p => p.moved) ? '<p class="mut">* pulou para o próximo bloco de 16 universos, porque as portas de um mesmo dispositivo precisam ficar no mesmo Sub-net.</p>' : '');
+  };
+  $('#sU').oninput = prev; prev();
+  $('#sOk').onclick = async () => { await api('/api/sequence/universes', { keys, start: +$('#sU').value }); dlg.close(); setTimeout(pollState, 1200); };
+};
+$('#bSeqIp').onclick = () => {
+  const l = pickedNodes(); if (!l.length) return;
+  const ips = [...new Set(l.map(n => n.ip))];
+  openDlg(`<h2>Sequenciar IPs</h2><p class="mut">Cada dispositivo marcado recebe o próximo IP da sequência.</p>
+    <div class="grid"><label><span>IP inicial</span><input type="text" id="qIp" value="${esc(ips[0])}"></label><label><span>Máscara</span><input type="text" id="qMask" placeholder="255.255.255.0"></label><label><span>Gateway (opcional)</span><input type="text" id="qGw"></label></div>
+    <div id="qPlan" style="margin:12px 0"></div>
+    <div class="row"><button class="pri" id="qOk">Aplicar</button><button data-close>Cancelar</button></div>`);
+  const body = dry => ({ ips, startIp: $('#qIp').value.trim(), mask: $('#qMask').value.trim(), gateway: $('#qGw').value.trim(), dry });
+  const prev = async () => { const r = await api('/api/sequence/ips', body(true)); $('#qPlan').innerHTML = r.error ? '<span class="err">' + esc(r.error) + '</span>' : '<table><tr><th>IP atual</th><th>Novo IP</th></tr>' + Object.keys(r.map).map(k => `<tr><td>${esc(k)}</td><td>${esc(r.map[k])}</td></tr>`).join('') + '</table>'; };
+  $('#qIp').oninput = prev; prev();
+  $('#qOk').onclick = async () => { const r = await api('/api/sequence/ips', body(false)); if (r.error) return toast(r.error); remapIps(r.map); selNodes.clear(); dlg.close(); };
+};
+async function pollState() { try { S = await api('/api/state'); if (!dlg.open || tab !== 'rede') renderNet(); else renderNetLite(); } catch (e) {} }
+function renderNetLite() { /* com diálogo aberto, não redesenha a lista */ }
+
+// =====================================================================
+// PATCH
+// =====================================================================
+const pc = $('#pc'), pcx = pc.getContext('2d'), fc = $('#fc'), fcx = fc.getContext('2d');
+const HINTS = { move: 'Toque em um elemento para selecionar e arraste para mover.', matrix: 'Ajuste colunas e linhas e toque na área para posicionar a matriz.', line: 'Arraste na área para traçar a linha.', rect: 'Arraste na área de um canto ao outro.', circle: 'Arraste do centro para fora.', free: 'Desenhe com o dedo ou o mouse; os pixels são distribuídos ao longo do traço.' };
+const KIND = { matrix: 'Matriz', line: 'Linha', rect: 'Retângulo', circle: 'Círculo', free: 'Desenho' };
+function setTool(t) {
+  tool = t; $$('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+  $('#optMatrix').style.display = t === 'matrix' ? '' : 'none';
+  $('#optShape').style.display = ['line', 'rect', 'circle', 'free'].includes(t) ? '' : 'none';
+  $('#toolHint').textContent = HINTS[t];
+}
+$('#tools').onclick = e => { if (e.target.dataset.tool) setTool(e.target.dataset.tool); };
+function fit(c) {
+  const W = P.canvas.w, H = P.canvas.h, w = c.parentElement.clientWidth; if (!w) return;
+  const s = Math.min(w / W, window.innerHeight * 0.58 / H), d = window.devicePixelRatio || 1;
+  c.style.width = W * s + 'px'; c.style.height = H * s + 'px'; c.width = Math.round(W * s * d); c.height = Math.round(H * s * d); c._s = s * d;
+}
+function fitAll() { if (!P) return; fit(pc); fit(fc); }
+window.addEventListener('resize', fitAll);
+const world = e => { const r = pc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * P.canvas.w, (e.clientY - r.top) / r.height * P.canvas.h]; };
+const snapOn = () => $('#snap').checked;
+const snapPt = p => snapOn() ? [Math.round(p[0]), Math.round(p[1])] : [+p[0].toFixed(2), +p[1].toFixed(2)];
+function newFix(kind) {
+  const num = P.fixtures.filter(f => f.kind === kind).length + 1, last = P.fixtures[P.fixtures.length - 1];
+  return { id: 'f' + Date.now().toString(36) + (uid++), name: KIND[kind] + ' ' + num, kind, geom: {}, count: Math.max(1, +$('#tPix').value | 0), pixels: [],
+    ip: last ? last.ip : '', universe: last ? last.universe + FX.span(last).universes : 0, channel: 1, order: last ? last.order : 'RGB', reverse: false };
+}
+function hit(w) {
+  let best = null, bd = Math.max(1.2, 14 / (pc.getBoundingClientRect().width / P.canvas.w));
+  for (const f of P.fixtures) for (const p of f.pixels) { const d = Math.hypot(p[0] - w[0], p[1] - w[1]); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
+let drag = null;
+pc.addEventListener('pointerdown', e => {
+  e.preventDefault(); pc.setPointerCapture(e.pointerId);
+  const raw = world(e), w = snapPt(raw);
+  if (tool === 'move') {
+    const f = hit(raw); sel = f ? f.id : null; renderFix(); syncHighlight();
+    if (f) drag = { mode: 'move', f, start: raw, orig: JSON.stringify(f.geom) };
+  } else if (tool === 'matrix') {
+    const f = newFix('matrix');
+    f.geom = { x: w[0], y: w[1], cols: +$('#tCols').value || 1, rows: +$('#tRows').value || 1, sp: +$('#tSp').value || 1, corner: $('#tCorner').value, dir: $('#tDir').value, zig: $('#tZig').checked };
+    f.pixels = FX.genPixels(f); P.fixtures.push(f); sel = f.id; setTool('move'); changed(); renderFix();
+  } else {
+    const f = newFix(tool); const s = tool === 'free' ? raw : w;
+    f.geom = { pts: [s], closed: tool === 'rect' || tool === 'circle' };
+    drag = { mode: tool, f, start: s };
+  }
+});
+pc.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const raw = world(e), w = snapPt(raw), f = drag.f, s = drag.start;
+  if (drag.mode === 'move') {
+    let dx = raw[0] - s[0], dy = raw[1] - s[1]; if (snapOn()) { dx = Math.round(dx); dy = Math.round(dy); }
+    const g = JSON.parse(drag.orig);
+    if (f.kind === 'matrix') { g.x += dx; g.y += dy; } else g.pts = g.pts.map(p => [+(p[0] + dx).toFixed(3), +(p[1] + dy).toFixed(3)]);
+    f.geom = g; f.pixels = FX.genPixels(f); scene = FX.buildScene(P.fixtures); drag.moved = true;
+  } else {
+    if (drag.mode === 'line') f.geom.pts = [s, w];
+    else if (drag.mode === 'rect') f.geom.pts = [s, [w[0], s[1]], w, [s[0], w[1]]];
+    else if (drag.mode === 'circle') { const r = Math.hypot(w[0] - s[0], w[1] - s[1]); f.geom.pts = Array.from({ length: 96 }, (_, k) => [+(s[0] + r * Math.cos(k / 96 * 2 * Math.PI - Math.PI / 2)).toFixed(3), +(s[1] + r * Math.sin(k / 96 * 2 * Math.PI - Math.PI / 2)).toFixed(3)]); }
+    else { const l = f.geom.pts[f.geom.pts.length - 1]; if (Math.hypot(raw[0] - l[0], raw[1] - l[1]) > 0.25) f.geom.pts.push([+raw[0].toFixed(2), +raw[1].toFixed(2)]); }
+    f.pixels = FX.genPixels(f);
+  }
+});
+function endDrag() {
+  if (!drag) return; const d = drag; drag = null;
+  if (d.mode === 'move') { if (d.moved) changed(); return; }
+  const pts = d.f.geom.pts; let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+  if (len < 0.5) return;
+  P.fixtures.push(d.f); sel = d.f.id; setTool('move'); changed(); renderFix();
+}
+pc.addEventListener('pointerup', endDrag); pc.addEventListener('pointercancel', endDrag);
+
+function destOptions(cur) {
+  const seen = new Set(), o = ['<option value="">Broadcast (todos)</option>'];
+  for (const n of allNodes()) { if (seen.has(n.ip)) continue; seen.add(n.ip); o.push(`<option value="${esc(n.ip)}" ${n.ip === cur ? 'selected' : ''}>${esc(n.shortName || 'Sem nome')} · ${esc(n.ip)}</option>`); }
+  if (cur && !seen.has(cur)) o.push(`<option value="${esc(cur)}" selected>${esc(cur)} (não encontrado)</option>`);
+  return o.join('');
+}
+function renderFix() {
+  if (!P) return;
+  let tot = 0, unis = 0;
+  $('#fixes').innerHTML = P.fixtures.length ? P.fixtures.map((f, idx) => {
+    const n = f.pixels.length, sp = FX.span(f), on = f.id === sel; tot += n; unis += sp.universes;
+    const g = f.geom, col = 'hsl(' + (idx * 67 % 360) + ' 85% 60%)';
+    return `<div class="fix ${on ? 'on' : ''}" data-fix="${f.id}">
+      <div class="hd"><span class="sw" style="background:${col}"></span><b>${esc(f.name)}</b><span class="mut">${n} px · U ${f.universe}${sp.universes > 1 ? '–' + (f.universe + sp.universes - 1) : ''}</span></div>
+      ${on ? `<div class="bd"><div class="grid">
+        <label><span>Nome</span><input type="text" data-k="name" value="${esc(f.name)}"></label>
+        ${f.kind === 'matrix' ? `
+        <label><span>Colunas</span><input type="number" data-g="cols" min="1" max="500" value="${g.cols}"></label>
+        <label><span>Linhas</span><input type="number" data-g="rows" min="1" max="500" value="${g.rows}"></label>
+        <label><span>Espaçamento</span><input type="number" data-g="sp" min="0.1" step="0.1" value="${g.sp}"></label>
+        <label><span>Primeiro pixel</span><select data-g="corner">${[['TL', 'Cima esquerda'], ['TR', 'Cima direita'], ['BL', 'Baixo esquerda'], ['BR', 'Baixo direita']].map(o => `<option value="${o[0]}" ${g.corner === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+        <label><span>Sentido</span><select data-g="dir"><option value="H" ${g.dir === 'H' ? 'selected' : ''}>Horizontal</option><option value="V" ${g.dir === 'V' ? 'selected' : ''}>Vertical</option></select></label>
+        <label class="chk"><input type="checkbox" data-g="zig" ${g.zig ? 'checked' : ''}> Zigue-zague</label>`
+        : `<label><span>Quantidade de pixels</span><input type="number" data-k="count" min="1" max="20000" value="${f.count}"></label>`}
+        <label><span>Destino</span><select data-k="ip">${destOptions(f.ip)}</select></label>
+        <label><span>Universo inicial</span><input type="number" data-k="universe" min="0" max="32767" value="${f.universe}"></label>
+        <label><span>Canal inicial</span><input type="number" data-k="channel" min="1" max="512" value="${f.channel}"></label>
+        <label><span>Ordem de cor</span><select data-k="order">${FX.ORDERS.map(o => `<option ${f.order === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+        <label class="chk"><input type="checkbox" data-k="reverse" ${f.reverse ? 'checked' : ''}> Inverter ordem</label>
+      </div>
+      <p class="mut">${n} pixels · ${n * FX.cpp(f)} canais · ${sp.universes} universo(s): ${uniTxt(f.universe)}${sp.universes > 1 ? ' até ' + uniTxt(f.universe + sp.universes - 1) : ''}, termina no canal ${sp.last[1]}</p>
+      <div class="row"><button class="sm" data-act="dup">Duplicar</button><button class="sm" data-act="up">Subir</button><button class="sm" data-act="down">Descer</button><button class="sm dan" data-act="del">Excluir</button></div></div>` : ''}
+    </div>`;
+  }).join('') : '<p class="mut">Nenhum elemento. Escolha Matriz, uma forma ou Desenho livre e crie na área ao lado.</p>';
+  $('#patchTot').textContent = P.fixtures.length ? '· ' + tot + ' pixels · ' + unis + ' universo(s)' : '';
+}
+$('#fixes').addEventListener('click', e => {
+  const box = e.target.closest('[data-fix]'); if (!box) return;
+  const idx = P.fixtures.findIndex(x => x.id === box.dataset.fix), f = P.fixtures[idx], act = e.target.dataset.act;
+  if (act === 'del') { P.fixtures.splice(idx, 1); sel = null; }
+  else if (act === 'dup') { const c = JSON.parse(JSON.stringify(f)); c.id = 'f' + Date.now().toString(36) + (uid++); c.name += ' cópia'; if (c.kind === 'matrix') { c.geom.x += 2; c.geom.y += 2; } else c.geom.pts = c.geom.pts.map(p => [p[0] + 2, p[1] + 2]); c.pixels = FX.genPixels(c); c.universe = f.universe + FX.span(f).universes; P.fixtures.splice(idx + 1, 0, c); sel = c.id; }
+  else if (act === 'up' && idx > 0) { P.fixtures.splice(idx - 1, 0, P.fixtures.splice(idx, 1)[0]); }
+  else if (act === 'down' && idx < P.fixtures.length - 1) { P.fixtures.splice(idx + 1, 0, P.fixtures.splice(idx, 1)[0]); }
+  else if (e.target.closest('.hd')) { sel = sel === f.id ? null : f.id; renderFix(); syncHighlight(); return; }
+  else return;
+  changed(); renderFix(); syncHighlight();
+});
+$('#fixes').addEventListener('change', e => {
+  const box = e.target.closest('[data-fix]'); if (!box) return;
+  const f = P.fixtures.find(x => x.id === box.dataset.fix), t = e.target, v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value;
+  if (t.dataset.g) f.geom[t.dataset.g] = v; else if (t.dataset.k) f[t.dataset.k] = v; else return;
+  f.universe = Math.max(0, Math.min(32767, f.universe | 0)); f.channel = Math.max(1, Math.min(512, f.channel | 0));
+  f.pixels = FX.genPixels(f); changed(); renderFix();
+});
+$('#bClear').onclick = () => {
+  openDlg('<h2>Limpar o patch?</h2><p>Todos os elementos serão removidos.</p><div class="row"><button class="pri dan" id="clOk">Limpar</button><button data-close>Cancelar</button></div>');
+  $('#clOk').onclick = () => { P.fixtures = []; sel = null; changed(); renderFix(); dlg.close(); };
+};
+$('#bSeqPatch').onclick = () => {
+  openDlg(`<h2>Sequenciar universos do patch</h2><p class="mut">Cada elemento começa no canal 1 do universo seguinte ao fim do anterior, na ordem da lista.</p>
+    <label style="max-width:200px"><span>Universo inicial</span><input type="number" id="spU" min="0" max="32767" value="0"></label>
+    <label class="chk" style="margin:12px 0"><input type="checkbox" id="spIp"> Recomeçar a contagem em cada destino (IP)</label>
+    <div class="row"><button class="pri" id="spOk">Aplicar</button><button data-close>Cancelar</button></div>`);
+  $('#spOk').onclick = () => {
+    const start = +$('#spU').value | 0, perIp = $('#spIp').checked, next = {};
+    for (const f of P.fixtures) { const k = perIp ? f.ip : '*'; const u = next[k] == null ? start : next[k]; f.universe = Math.min(32767, u); f.channel = 1; next[k] = u + FX.span(f).universes; }
+    changed(); renderFix(); dlg.close();
+  };
+};
+$('#cW').onchange = e => { P.canvas.w = Math.max(4, Math.min(1000, +e.target.value || 64)); fitAll(); save(); };
+$('#cH').onchange = e => { P.canvas.h = Math.max(4, Math.min(1000, +e.target.value || 36)); fitAll(); save(); };
+function syncHighlight() { if (!P) return; const v = (tab === 'patch' && $('#hl').checked && sel) ? sel : null; if (P.highlight !== v) { P.highlight = v; save(); } }
+$('#hl').onchange = syncHighlight;
+
+function drawPatch() {
+  const s = pc._s, W = P.canvas.w, H = P.canvas.h, c = pcx; if (!s) return;
+  c.fillStyle = '#07080b'; c.fillRect(0, 0, pc.width, pc.height);
+  const step = s >= 7 ? 1 : s >= 3 ? 4 : 16; c.lineWidth = 1; c.beginPath();
+  for (let x = 0; x <= W; x += step) { c.moveTo(x * s, 0); c.lineTo(x * s, H * s); }
+  for (let y = 0; y <= H; y += step) { c.moveTo(0, y * s); c.lineTo(W * s, y * s); }
+  c.strokeStyle = '#151922'; c.stroke();
+  const list = drag && drag.mode !== 'move' ? P.fixtures.concat([drag.f]) : P.fixtures, r = Math.max(1.5, Math.min(s * 0.3, 7));
+  list.forEach((f, idx) => {
+    const on = f.id === sel, px = f.pixels, col = 'hsl(' + (idx * 67 % 360) + ' 85% ' + (on ? 70 : 55) + '%)';
+    if (px.length > 1) { c.beginPath(); c.moveTo(px[0][0] * s, px[0][1] * s); for (let k = 1; k < px.length; k++) c.lineTo(px[k][0] * s, px[k][1] * s); c.strokeStyle = col; c.globalAlpha = on ? 0.6 : 0.25; c.lineWidth = on ? 2 : 1; c.stroke(); c.globalAlpha = 1; }
+    c.fillStyle = on ? '#fff' : col;
+    for (let k = 0; k < px.length; k++) { if (r < 2.5) c.fillRect(px[k][0] * s - r, px[k][1] * s - r, r * 2, r * 2); else { c.beginPath(); c.arc(px[k][0] * s, px[k][1] * s, r, 0, 6.3); c.fill(); } }
+    if (px.length) { c.lineWidth = 2; c.strokeStyle = '#2fd67b'; c.beginPath(); c.arc(px[0][0] * s, px[0][1] * s, r + 4, 0, 6.3); c.stroke(); if (on && px.length > 1) { const l = px[px.length - 1]; c.strokeStyle = '#ff5468'; c.beginPath(); c.arc(l[0] * s, l[1] * s, r + 4, 0, 6.3); c.stroke(); } }
+  });
+}
+
+// =====================================================================
+// EFEITOS
+// =====================================================================
+let colors = new Uint8ClampedArray(0), fxFn = null, fxId = null, fxCode = null, editing = null, phase = 0, lastT = performance.now();
+function curPrm() { return FX.paramsFor(P, P.fx.id); }
+function renderFx() {
+  $('#fxg').innerHTML = FX.allEffects(P).map(e => `<button data-fx="${esc(e.id)}" class="${e.id === P.fx.id ? 'on' : ''} ${e.custom ? 'cus' : ''}">${esc(e.name)}</button>`).join('');
+  const p = curPrm(), e = FX.findEffect(P, P.fx.id);
+  $('#pSpeed').value = p.speed; $('#pSize').value = p.size; $('#pC1').value = p.c1; $('#pC2').value = p.c2; $('#pRot').value = String(p.rot); $('#pMap').value = p.map;
+  $('#bDelFx').style.display = e.custom ? '' : 'none';
+}
+$('#fxg').onclick = e => { if (!e.target.dataset.fx) return; P.fx.id = e.target.dataset.fx; closeEditor(); renderFx(); save(); };
+function setPrm(k, v) { const id = FX.findEffect(P, P.fx.id).id; P.fxParams[id] = Object.assign(curPrm(), { [k]: v }); save(); }
+$('#pSpeed').oninput = e => setPrm('speed', +e.target.value); $('#pSize').oninput = e => setPrm('size', +e.target.value);
+$('#pC1').oninput = e => setPrm('c1', e.target.value); $('#pC2').oninput = e => setPrm('c2', e.target.value);
+$('#pRot').onchange = e => setPrm('rot', +e.target.value); $('#pMap').onchange = e => setPrm('map', e.target.value);
+function openEditor(ed) { editing = ed; $('#editor').style.display = ''; $('#eName').value = ed.name; $('#eCode').value = ed.code; $('#eErr').textContent = ''; $('#editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function closeEditor() { editing = null; $('#editor').style.display = 'none'; }
+$('#bNewFx').onclick = () => openEditor({ id: null, name: 'Meu efeito', code: '// onda colorida: troque os números e veja o resultado ao vivo\nvar k = 0.5 + 0.5*sin((x*4 - t)*PI);\nreturn h.mix(c2, c1, k);' });
+$('#bEditFx').onclick = () => { const e = FX.findEffect(P, P.fx.id); openEditor(e.custom ? { id: e.id, name: e.name, code: e.code } : { id: null, name: e.name + ' (meu)', code: e.code, d: e.d }); };
+$('#bCancelFx').onclick = closeEditor;
+$('#eCode').oninput = () => { if (editing) editing.code = $('#eCode').value; };
+$('#bSaveFx').onclick = () => {
+  const code = $('#eCode').value, name = $('#eName').value.trim() || 'Meu efeito';
+  try { FX.compile(code); } catch (err) { $('#eErr').textContent = 'Erro: ' + err.message; return; }
+  let e = editing.id && P.customEffects.find(x => x.id === editing.id);
+  if (e) { e.name = name; e.code = code; }
+  else { e = { id: 'c' + Date.now().toString(36), name, code, custom: true, d: editing.d }; P.customEffects.push(e); P.fxParams[e.id] = curPrm(); }
+  P.fx.id = e.id; closeEditor(); renderFx(); save();
+};
+$('#bDelFx').onclick = () => { const e = FX.findEffect(P, P.fx.id); if (!e.custom) return; P.customEffects = P.customEffects.filter(x => x.id !== e.id); delete P.fxParams[e.id]; P.fx.id = 'rainbow'; closeEditor(); renderFx(); save(); };
+
+function drawFx(dt) {
+  const s = fc._s, c = fcx; if (!s) return;
+  const e = FX.findEffect(P, P.fx.id), code = editing ? editing.code : e.code, prm = FX.prep(curPrm());
+  phase += dt * prm.speed;
+  let err = '';
+  if (code !== fxCode) { fxCode = code; try { fxFn = FX.compile(code); } catch (x) { fxFn = null; err = x.message; } if (editing) $('#eErr').textContent = err ? 'Erro: ' + err : ''; }
+  c.fillStyle = '#000'; c.fillRect(0, 0, fc.width, fc.height);
+  if (!scene.n) { c.fillStyle = '#8b95a7'; c.font = (14 * (window.devicePixelRatio || 1)) + 'px system-ui'; c.textAlign = 'center'; c.fillText('Crie elementos na aba Patch para ver os efeitos', fc.width / 2, fc.height / 2); return; }
+  if (colors.length !== scene.n * 3) colors = new Uint8ClampedArray(scene.n * 3);
+  if (fxFn) { try { FX.render(scene, fxFn, prm, phase, colors); } catch (x) { fxFn = null; err = x.message; colors.fill(0); if (editing) $('#eErr').textContent = 'Erro: ' + err; } } else colors.fill(0);
+  const bri = P.master.blackout ? 0 : P.master.brightness, r = Math.max(1.5, Math.min(s * 0.38, 9));
+  for (let k = 0; k < scene.n; k++) {
+    const o = k * 3; c.fillStyle = 'rgb(' + Math.round(colors[o] * bri) + ',' + Math.round(colors[o + 1] * bri) + ',' + Math.round(colors[o + 2] * bri) + ')';
+    if (r < 3) c.fillRect(scene.WX[k] * s - r, scene.WY[k] * s - r, r * 2, r * 2); else { c.beginPath(); c.arc(scene.WX[k] * s, scene.WY[k] * s, r, 0, 6.3); c.fill(); }
+  }
+}
+function loop(now) {
+  const dt = Math.min(0.2, (now - lastT) / 1000); lastT = now;
+  if (P) { if (tab === 'patch') drawPatch(); else if (tab === 'fx') drawFx(dt); }
+  requestAnimationFrame(loop);
+}
+
+// ---------- início ----------
+(async function init() {
+  P = await api('/api/project');
+  P.fixtures.forEach(f => { if (!f.pixels || !f.pixels.length) f.pixels = FX.genPixels(f); });
+  scene = FX.buildScene(P.fixtures);
+  $('#cW').value = P.canvas.w; $('#cH').value = P.canvas.h;
+  if (P.highlight) { P.highlight = null; save(); }
+  renderMaster(); renderFix(); renderFx(); setTool('move'); fitAll();
+  await pollState(); setInterval(pollState, 2000);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

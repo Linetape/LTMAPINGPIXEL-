@@ -1,0 +1,38 @@
+PIXEL LINE TAPE - controle pixel a pixel por Art-Net
+====================================================
+
+PROGRAMA DE JANELA PROPRIA (sem navegador)
+1. Instale o Node.js (versao LTS) em https://nodejs.org  - so na primeira vez.
+2. De dois cliques em "Abrir-programa.bat".
+   Na primeira vez ele baixa os componentes (precisa de internet, leva alguns minutos).
+   Depois abre direto, em uma janela propria. F11 alterna tela cheia.
+
+GERAR O .EXE (para levar a outros computadores, sem instalar nada neles)
+1. De dois cliques em "Gerar-exe.bat" (precisa de internet).
+2. Ao terminar, abre a pasta "dist". Dentro dela fica a pasta "Pixel Line Tape-win32-x64"
+   com o arquivo "Pixel Line Tape.exe". Copie a pasta inteira para o computador do evento
+   e crie um atalho para o .exe. Nesse computador nao precisa de Node.js nem de internet.
+
+OUTRAS FORMAS DE ABRIR
+- "Abrir-no-navegador.bat": mesma tela, dentro do navegador (http://localhost:8080).
+- "Abrir-para-celular.bat": libera a tela para celular/tablet na mesma rede; o endereco
+  aparece na janela preta. Use so em rede de confianca: quem acessar controla o sistema.
+- Mac/Linux: no terminal,  npm install  e depois  npm start
+
+ABAS
+- Rede: procura os controladores Art-Net, configura nome, universos e IP de cada um,
+  e sequencia universos e IPs de varios de uma vez. "+ Manual" adiciona um controlador pelo IP.
+- Patch: cria matriz, linha, retangulo, circulo ou desenho livre, com a quantidade de pixels
+  que voce definir. Cada elemento tem destino (IP), universo, canal e ordem de cor.
+- Efeitos: 27 efeitos prontos com velocidade, tamanho, cores e direcao; "+ Novo efeito" abre
+  o editor para criar os seus (ou "Editar / duplicar" para partir de um pronto).
+
+OBSERVACOES
+- Na primeira vez o Windows pergunta sobre o firewall: permita, senao a busca nao acha os controladores.
+- O computador precisa estar na mesma faixa de IP dos controladores.
+- Feche outros programas Art-Net (eles ocupam a porta 6454 e atrapalham a busca).
+- Alguns controladores simples recebem Art-Net mas nao aceitam configuracao remota de
+  universo/IP; nesses, configure pelo programa do fabricante e use "+ Manual".
+- Ao fechar a janela, os pixels sao apagados e o projeto e salvo sozinho.
+  No programa de janela o projeto fica na pasta de dados do usuario do Windows;
+  no modo navegador fica no arquivo projeto.json, nesta pasta.
