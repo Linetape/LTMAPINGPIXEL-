@@ -103,6 +103,13 @@ code{background:#0b0d12;border-radius:4px;padding:1px 5px;font-size:12px}
       <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="oSync"> Enviar ArtSync</label>
     </div>
   </div>
+  <div class="card" id="updCard" style="display:none">
+    <h3>Programa</h3>
+    <div class="row"><span id="updTxt"></span>
+      <button class="sm" id="bUpd" style="margin-left:auto">Verificar atualização</button>
+      <button class="sm pri" id="bUpdGo" style="display:none">Reiniciar e atualizar</button>
+      <button class="sm" id="bUpdPage" style="display:none">Abrir página de download</button></div>
+  </div>
   <div class="card"><h3>Rede deste computador</h3><div id="ifs" class="mut"></div></div>
   <div class="card"><h3>Registro</h3><div id="log"></div></div>
 </section>
@@ -274,7 +281,7 @@ function renderNet() {
   $('#log').innerHTML = S.log.slice().reverse().map(l => new Date(l.t).toLocaleTimeString() + '  ' + esc(l.msg)).join('<br>');
   const st = S.stats || {};
   $('#chips').innerHTML = `<span class="chip">${S.nodes.filter(n => n.online).length} dispositivo(s)</span><span class="chip">${st.pixels || 0} pixels</span><span class="chip">${st.universes || 0} universo(s)</span><span class="chip">${st.fps || 0} qps</span>`
-    + (P.master.blackout ? '<span class="chip warn">Blackout</span>' : '') + (!P.master.output ? '<span class="chip warn">Saída desligada</span>' : '') + (st.fxError ? '<span class="chip bad">Erro no efeito</span>' : '');
+    + (P.master.blackout ? '<span class="chip warn">Blackout</span>' : '') + (!P.master.output ? '<span class="chip warn">Saída desligada</span>' : '') + (st.fxError ? '<span class="chip bad">Erro no efeito</span>' : '') + (U.state === 'ready' ? '<span class="chip warn" data-upd style="cursor:pointer">Atualização pronta: reiniciar</span>' : '');
 }
 $('#nodes').addEventListener('click', async e => {
   const d = e.target.dataset;
@@ -374,6 +381,26 @@ $('#bSeqIp').onclick = () => {
   $('#qIp').oninput = prev; prev();
   $('#qOk').onclick = async () => { const r = await api('/api/sequence/ips', body(false)); if (r.error) return toast(r.error); remapIps(r.map); selNodes.clear(); dlg.close(); };
 };
+let U = { supported: false };
+const UPD = { idle: '', checking: 'Procurando atualização…', downloading: 'Baixando a atualização…', uptodate: 'Você está na versão mais recente.', error: 'Não foi possível verificar agora (sem internet?).' };
+function renderUpd() {
+  $('#updCard').style.display = U.supported ? '' : 'none'; if (!U.supported) return;
+  let t = 'Versão ' + esc(U.current) + '. ' + (UPD[U.state] || '');
+  if (U.state === 'ready') t = 'Versão ' + esc(U.current) + '. A versão <b>' + esc(U.latest) + '</b> já foi baixada e entra ao reiniciar o programa.';
+  if (U.state === 'manual') t = 'Versão ' + esc(U.current) + '. A versão ' + esc(U.latest) + ' precisa do programa completo: baixe de novo pela página.';
+  $('#updTxt').innerHTML = t;
+  $('#bUpdGo').style.display = U.state === 'ready' ? '' : 'none'; $('#bUpdPage').style.display = U.state === 'manual' ? '' : 'none';
+  $('#bUpd').style.display = ['ready', 'manual'].includes(U.state) ? 'none' : '';
+}
+async function pollUpd() { try { U = await api('/api/update'); renderUpd(); } catch (e) {} }
+$('#bUpd').onclick = async () => { await api('/api/update/check', {}); setTimeout(pollUpd, 300); setTimeout(pollUpd, 3000); };
+$('#bUpdPage').onclick = () => api('/api/update/page', {});
+function askRestart() {
+  openDlg('<h2>Reiniciar para atualizar?</h2><p>O programa fecha e abre de novo na versão ' + esc(U.latest) + '. A saída de luz para por alguns segundos; o patch e os efeitos ficam salvos.</p><div class="row"><button class="pri" id="upOk">Reiniciar agora</button><button data-close>Depois</button></div>');
+  $('#upOk').onclick = () => { api('/api/update/restart', {}); dlg.innerHTML = '<p>Reiniciando…</p>'; };
+}
+$('#bUpdGo').onclick = askRestart;
+$('#chips').addEventListener('click', e => { if (e.target.dataset.upd !== undefined) askRestart(); });
 async function pollState() { try { S = await api('/api/state'); if (!dlg.open || tab !== 'rede') renderNet(); else renderNetLite(); } catch (e) {} }
 function renderNetLite() { /* com diálogo aberto, não redesenha a lista */ }
 
@@ -606,6 +633,7 @@ function loop(now) {
   if (P.highlight) { P.highlight = null; save(); }
   renderMaster(); renderFix(); renderFx(); setTool('move'); fitAll();
   await pollState(); setInterval(pollState, 2000);
+  pollUpd(); setInterval(pollUpd, 5000);
   requestAnimationFrame(loop);
 })();
 </script>

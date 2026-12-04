@@ -237,7 +237,12 @@ function readBody(req) {
   });
 }
 const repoll = () => { setTimeout(poll, 400); setTimeout(poll, 1500); };
+let updater = null; // só existe no programa de janela
 const api = {
+  'GET /api/update': () => updater ? updater.status() : { supported: false },
+  'POST /api/update/check': () => { if (updater) updater.check(); return { ok: true }; },
+  'POST /api/update/restart': () => { if (updater && updater.status().state === 'ready') setTimeout(() => updater.restart(), 200); return { ok: true }; },
+  'POST /api/update/page': () => { if (updater) updater.openPage(); return { ok: true }; },
   'GET /api/state': () => ({ nodes: [...nodes.values()].map(n => Object.assign({ online: Date.now() - n.lastSeen < 10000 }, n)), interfaces: interfaces(), bound, lan: LAN,
     stats: { fps: stats.fps, pps: stats.pps, universes: packets.length, pixels: sceneN, fxError }, log: logs.slice(-30) }),
   'GET /api/project': () => project,
@@ -295,6 +300,6 @@ server.listen(HTTP_PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
 rebuild();
 openSocket(ARTNET);
 let closing = false;
-function shutdown() { if (closing) return; closing = true; try { frame(true); frame(true); } catch (e) {} try { fs.writeFileSync(PROJECT_FILE, JSON.stringify(project)); } catch (e) {} setTimeout(() => process.exit(0), 150); }
+function shutdown(done) { if (closing) return; closing = true; try { frame(true); frame(true); } catch (e) {} try { fs.writeFileSync(PROJECT_FILE, JSON.stringify(project)); } catch (e) {} setTimeout(() => (typeof done === 'function' ? done() : process.exit(0)), 150); }
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
-module.exports = { server, shutdown };
+module.exports = { server, shutdown, setUpdater: u => { updater = u; } };

@@ -19,6 +19,12 @@ OUTRAS FORMAS DE ABRIR
   aparece na janela preta. Use so em rede de confianca: quem acessar controla o sistema.
 - Mac/Linux: no terminal,  npm install  e depois  npm start
 
+ATUALIZACAO
+- O programa de janela procura versao nova sozinho ao abrir (precisa de internet).
+  Quando encontra, baixa e avisa no topo da tela; a versao nova entra ao reiniciar o programa.
+  Nada reinicia sozinho, entao pode deixar para depois do evento.
+- Tambem da para verificar na aba Rede, no quadro "Programa".
+
 ABAS
 - Rede: procura os controladores Art-Net, configura nome, universos e IP de cada um,
   e sequencia universos e IPs de varios de uma vez. "+ Manual" adiciona um controlador pelo IP.

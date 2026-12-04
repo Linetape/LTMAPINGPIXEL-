@@ -41,6 +41,13 @@ jobs:
           Write-Host "Codigo de saida: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { exit 1 }
 
+      - name: Testar a atualizacao automatica
+        timeout-minutes: 5
+        run: node tools/teste-atualizacao.js "dist/Pixel Line Tape-win32-x64/Pixel Line Tape.exe"
+
+      - name: Gerar pacote de atualizacao
+        run: node tools/gerar-atualizacao.js atualizacao.json
+
       - name: Compactar
         shell: pwsh
         run: Compress-Archive -Path "dist/Pixel Line Tape-win32-x64" -DestinationPath Pixel-Line-Tape-Windows.zip
@@ -57,4 +64,4 @@ jobs:
         run: |
           TAG="v$(node -p "require('./package.json').version")"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Pixel Line Tape $TAG" --notes "Programa para Windows. Baixe Pixel-Line-Tape-Windows.zip, descompacte e abra Pixel Line Tape.exe."
-          gh release upload "$TAG" Pixel-Line-Tape-Windows.zip --clobber
+          gh release upload "$TAG" Pixel-Line-Tape-Windows.zip atualizacao.json --clobber

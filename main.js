@@ -1,39 +1,37 @@
-/* PIXEL LINE TAPE - programa de janela própria (Electron). O motor Art-Net roda dentro do programa. */
+/* PIXEL LINE TAPE - inicializador. Escolhe entre o código que veio no programa e uma atualização já baixada.
+   Este arquivo é fixo; todo o resto (janela.js, server.js, public/) pode ser atualizado sem reinstalar. */
 'use strict';
-const { app, BrowserWindow, Menu } = require('electron');
+const { app } = require('electron');
+const path = require('path'), fs = require('fs');
 
-if (!app.requestSingleInstanceLock()) app.quit();
-else {
-  let win = null, engine = null;
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => {
-    process.env.PIXEL_DATA_DIR = app.getPath('userData'); // onde o projeto fica salvo
-    process.env.PORT = '0';                               // porta interna livre, só neste computador
-    engine = require('./server.js');
-    const open = () => {
-      Menu.setApplicationMenu(null);
-      win = new BrowserWindow({ width: 1280, height: 840, minWidth: 380, minHeight: 500, backgroundColor: '#0d0f14', title: 'Pixel Line Tape',
-        webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
-      win.loadURL('http://127.0.0.1:' + engine.server.address().port + '/');
-      win.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F11') win.setFullScreen(!win.isFullScreen()); });
-      win.on('closed', () => { win = null; });
-      if (process.env.PIXEL_SMOKE) smokeTest(win); // teste automático usado na geração do programa
-    };
-    if (engine.server.listening) open(); else engine.server.once('listening', open);
-  });
-  function smokeTest(w) {
-    const end = (ok, msg) => { console.log((ok ? 'TESTE OK: ' : 'TESTE FALHOU: ') + msg); app.exit(ok ? 0 : 1); };
-    setTimeout(() => end(false, 'tempo esgotado'), 40000);
-    w.webContents.on('did-fail-load', (e, code, desc) => end(false, 'a tela não carregou: ' + desc));
-    w.webContents.on('did-finish-load', () => setTimeout(async () => {
-      try {
-        const r = await w.webContents.executeJavaScript("JSON.stringify({ projeto: typeof P !== 'undefined' && !!P, efeitos: document.querySelectorAll('#fxg button').length, abas: document.querySelectorAll('nav button').length })");
-        const st = await (await fetch('http://127.0.0.1:' + engine.server.address().port + '/api/state')).json();
-        const o = JSON.parse(r);
-        end(o.projeto && o.efeitos >= 20 && o.abas === 3 && Array.isArray(st.nodes), r + ' artnet=' + st.bound);
-      } catch (err) { end(false, err.message); }
-    }, 3000));
-  }
-  // ao fechar a janela: apaga os pixels, salva o projeto e encerra
-  app.on('window-all-closed', () => { if (engine) engine.shutdown(); else app.quit(); });
+if (process.env.PIXEL_DATA_DIR) app.setPath('userData', process.env.PIXEL_DATA_DIR);
+const root = path.join(app.getPath('userData'), 'atualizacoes'), flag = path.join(root, 'iniciando');
+const num = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
+const cmp = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1; return 0; };
+const bundled = { dir: __dirname, version: app.getVersion() };
+
+function pick() {
+  try {
+    if (fs.existsSync(flag)) throw new Error('a atualização não abriu da última vez'); // volta para a versão original
+    const cur = JSON.parse(fs.readFileSync(path.join(root, 'atual.json'), 'utf8')), dir = path.join(root, cur.version);
+    if (cmp(cur.version, bundled.version) > 0 && cmp(bundled.version, cur.minShell) >= 0 && fs.existsSync(path.join(dir, 'janela.js'))) return { dir, version: cur.version };
+  } catch (e) { /* sem atualização válida */ }
+  try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {}
+  return bundled;
+}
+function load(s) {
+  const updated = s !== bundled;
+  if (updated) fs.writeFileSync(flag, '1');
+  else { try { for (const d of fs.readdirSync(root)) fs.rmSync(path.join(root, d), { recursive: true, force: true }); } catch (e) {} }
+  require(path.join(s.dir, 'janela.js')).start({ version: s.version, shellVersion: bundled.version, updated,
+    bootOk: () => { // a janela abriu: confirma a versão e apaga as antigas
+      try { fs.rmSync(flag, { force: true }); for (const d of fs.readdirSync(root)) if (d !== 'atual.json' && d !== s.version) fs.rmSync(path.join(root, d), { recursive: true, force: true }); } catch (e) {}
+    } });
+}
+const sel = pick();
+try { load(sel); }
+catch (e) {
+  if (sel === bundled) throw e;
+  try { fs.rmSync(root, { recursive: true, force: true }); } catch (e2) {}
+  app.relaunch(); app.exit(0);
 }
