@@ -45,6 +45,34 @@ jobs:
         timeout-minutes: 5
         run: node tools/teste-atualizacao.js "dist/LTPIXEL-win32-x64/LTPIXEL.exe"
 
+      - name: Gerar o instalador
+        run: npx electron-builder --win nsis --prepackaged "dist/LTPIXEL-win32-x64" --publish never
+
+      - name: Testar o instalador
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          $inst = "dist/instalador/LTPIXEL-Instalador.exe"
+          if (!(Test-Path $inst)) { Get-ChildItem dist/instalador; exit 1 }
+          Copy-Item $inst LTPIXEL-Instalador.exe
+          # instala em silencio numa pasta escolhida, como o usuario faria pela tela
+          Start-Process -FilePath $inst -ArgumentList "/S","/D=C:\ltpixel-teste" -Wait
+          if (!(Test-Path "C:\ltpixel-teste\LTPIXEL.exe")) { Write-Host "Nao instalou na pasta escolhida"; exit 1 }
+          $atalhos = @("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\LTPIXEL.lnk", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\LTPIXEL.lnk", "$env:USERPROFILE\Desktop\LTPIXEL.lnk", "$env:PUBLIC\Desktop\LTPIXEL.lnk")
+          $atalhos | ForEach-Object { Write-Host "$_ => $(Test-Path $_)" }
+          if (!($atalhos | Where-Object { Test-Path $_ })) { Write-Host "Nenhum atalho criado"; exit 1 }
+          $reg = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*","HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like "LTPIXEL*" }
+          Write-Host "Em Aplicativos instalados: $($reg.DisplayName) $($reg.DisplayVersion) em $($reg.InstallLocation)"
+          if (!$reg) { exit 1 }
+          $env:PIXEL_SMOKE = "1"
+          $p = Start-Process -FilePath "C:\ltpixel-teste\LTPIXEL.exe" -PassThru -Wait
+          Write-Host "Programa instalado abriu com codigo $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $un = Get-ChildItem "C:\ltpixel-teste" -Filter "Uninstall*.exe" | Select-Object -First 1
+          Start-Process -FilePath $un.FullName -ArgumentList "/S" -Wait
+          Start-Sleep -Seconds 15
+          Write-Host "Depois de desinstalar, exe existe: $(Test-Path 'C:\ltpixel-teste\LTPIXEL.exe')"
+
       - name: Gerar pacote de atualizacao
         run: node tools/gerar-atualizacao.js atualizacao.json
 
@@ -55,7 +83,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: LTPIXEL-Windows
-          path: LTPIXEL-Windows.zip
+          path: |
+            LTPIXEL-Windows.zip
+            LTPIXEL-Instalador.exe
 
       - name: Publicar para download
         shell: bash
@@ -63,5 +93,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$(node -p "require('./package.json').version")"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "LTPIXEL $TAG" --notes "Programa para Windows. Baixe LTPIXEL-Windows.zip, descompacte e abra LTPIXEL.exe."
-          gh release upload "$TAG" LTPIXEL-Windows.zip atualizacao.json --clobber
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "LTPIXEL $TAG" --notes "Baixe LTPIXEL-Instalador.exe para instalar no Windows. LTPIXEL-Windows.zip e a versao sem instalacao: descompacte e abra LTPIXEL.exe."
+          gh release upload "$TAG" LTPIXEL-Instalador.exe LTPIXEL-Windows.zip atualizacao.json --clobber
